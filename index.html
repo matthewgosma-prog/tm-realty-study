@@ -121,12 +121,22 @@ label.row input[type=number],label.row select{width:120px}
 .timer.low{color:var(--bad)}
 ul.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .sync{font-size:14px;color:var(--muted);text-align:center}
-@media (prefers-reduced-motion: no-preference){.progress i{transition:width .3s}}
+/* habit: daily ring, streak, moments */
+.habit{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.ring{width:92px;height:92px}
+.ring text{font-family:var(--f-display);font-weight:700;fill:var(--ink)}
+.streak{font-family:var(--f-display);font-size:30px;line-height:1;text-transform:uppercase;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.habit .line{font-size:15px}
+.moment{border:3px solid var(--ink);background:var(--accent);color:var(--accent-ink);border-radius:var(--r);padding:10px 14px;font-family:var(--f-display);font-size:22px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;text-align:center}
+.moments{display:flex;flex-direction:column;gap:8px}
+.conf .big{min-height:72px}
+@media (prefers-reduced-motion: no-preference){.progress i{transition:width .3s}.moment{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}}
 </style>
 <style>.tabs{display:none}</style>
-<script>window.TM_CFG={"url": "https://qmthrwnynvcpaeuvzbcs.supabase.co", "anonKey": "sb_publishable_nykVqfxLilW9SpmFgOcOSw_q0lFIOxb", "site": "realty", "brand": "TM Realty Study"}</script>
+<script>window.TM_CFG={"url": "https://qmthrwnynvcpaeuvzbcs.supabase.co", "anonKey": "sb_publishable_nykVqfxLilW9SpmFgOcOSw_q0lFIOxb", "site": "realty", "brand": "TM Realty Study", "vapidPublic": "BGxG3kZMZyCDpJcopFZWfOoumJFKyrjMHi1ardorlRh6BHqSYVXKscdFZmkvTVJUYy_aWe_xPLOEJymjLhULDP0"}</script>
 <script src="vendor/supabase-2.118.0.js"></script>
 <script src="account.js"></script>
+<script src="push.js" defer></script>
 </head>
 <body>
 
@@ -202,7 +212,7 @@ const READY_N=50, READY_PCT=85, LOG_CAP=300;
 const LS_KEY="lq.v1";
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
-function freshState(){return{v:1,srs:{},log:{},exams:{},imported:{},units:{},settings:{rate:1,autoNext:true,shuffle:true,examN:{},examMin:{}},updated:0}}
+function freshState(){return{v:1,srs:{},log:{},exams:{},imported:{},units:{},settings:{rate:1,autoNext:true,shuffle:true,confidence:true,examN:{},examMin:{}},updated:0}}
 let S=(()=>{try{const s=JSON.parse(lsGet(LS_KEY)||"null");if(s&&s.v===1){const f=freshState();return Object.assign(f,s,{settings:Object.assign(f.settings,s.settings||{})})}}catch(e){}return freshState()})();
 let dirty=false,saveTimer=null;
 function save(){S.updated=Date.now();lsSet(LS_KEY,JSON.stringify(S));dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(sync,15000)}
@@ -225,6 +235,7 @@ function mergeInto(a,b){ // merge remote b into local a
   for(const [d,arr] of Object.entries(b.exams||{})){const seen=new Set((a.exams[d]||[]).map(x=>x.t));a.exams[d]=(a.exams[d]||[]).concat(arr.filter(x=>!seen.has(x.t))).sort((x,y)=>x.t-y.t).slice(-30)}
   a.units=a.units||{};for(const [u,r] of Object.entries(b.units||{})){const l=a.units[u];if(!l||(r.last||0)>(l.last||0))a.units[u]=r}
   for(const [d,dk] of Object.entries(b.imported||{})){const l=a.imported[d];if(!l||(dk.importedAt||0)>(l.importedAt||0))a.imported[d]=dk}
+  if(b.habit){a.habit=a.habit||{days:{},best:0};a.habit.days=a.habit.days||{};for(const [k,v] of Object.entries(b.habit.days||{}))a.habit.days[k]=Math.max(a.habit.days[k]||0,v||0);a.habit.best=Math.max(a.habit.best||0,b.habit.best||0)}
   if((b.updated||0)>(a.updated||0))a.settings=Object.assign(a.settings,b.settings||{});
   a.updated=Math.max(a.updated||0,b.updated||0);
 }
@@ -306,12 +317,91 @@ const now=()=>Date.now();
 function rec(id){return S.srs[id]}
 function isDue(q,t){const r=rec(q.id);return r&&r.d<=t}
 function isNew(q){return!rec(q.id)}
-function grade(q,ok,deck){
-  const t=now();const r=S.srs[q.id]||{b:-1,d:0,c:0,w:0,t:0};
-  if(ok){r.b=Math.min(r.b<0?1:r.b+1,INTERVALS.length-1);r.c++}else{r.b=0;r.w++}
+function grade(q,ok,deck,conf){ // conf: "sure" | "guess" | undefined (no rating asked)
+  const t=now();const r=S.srs[q.id]||{b:-1,d:0,c:0,w:0,t:0};const missesBefore=r.w;
+  if(ok&&conf==="guess"){r.b=1;r.c++;r.g=(r.g||0)+1} // a lucky guess isn't known yet: back tomorrow, no promotion
+  else if(ok){r.b=Math.min(r.b<0?1:r.b+1,INTERVALS.length-1);r.c++}
+  else{r.b=0;r.w++;if(conf==="sure")r.cw=(r.cw||0)+1}
   r.d=t+INTERVALS[Math.max(r.b,0)];r.t=t;S.srs[q.id]=r;
   (S.log[deck]=S.log[deck]||[]).push([q.id,ok?1:0,t]);if(S.log[deck].length>LOG_CAP)S.log[deck].splice(0,S.log[deck].length-LOG_CAP);
+  const moments=bumpDay();
+  if(ok&&conf!=="guess"&&missesBefore>=2)moments.unshift({k:"comeback",text:"Beat one that got you "+missesBefore+" times"});
   save();
+  if(sess&&sess.moments)sess.moments.push(...moments);
+  return moments;
+}
+
+/* ===== Habit: daily goal ring, streak with a weekly freeze ===== */
+const GOAL=20, MIN_DAY=5; // the ring aims for 20; 5 keeps the streak alive
+function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function habit(){S.habit=S.habit||{days:{},best:0};S.habit.days=S.habit.days||{};return S.habit}
+function todayCount(){return habit().days[dayKey()]||0}
+function weekKey(d){const m=new Date(d);m.setDate(m.getDate()-((m.getDay()+6)%7));return dayKey(m)} // weeks start Monday
+function streakInfo(){
+  const days=habit().days;const first=Object.keys(days).filter(k=>days[k]>0).sort()[0];
+  const t0=new Date();t0.setHours(12,0,0,0);
+  const out={n:0,todayMet:(days[dayKey(t0)]||0)>=MIN_DAY,frozeOn:null,sunday:t0.getDay()===0};
+  if(!first)return out;
+  if(out.todayMet)out.n++;
+  const used={};const d=new Date(t0);
+  for(let i=0;i<800;i++){d.setDate(d.getDate()-1);const k=dayKey(d);if(k<first)break;
+    if((days[k]||0)>=MIN_DAY){out.n++;continue}
+    if(d.getDay()===0)continue;          // Sunday is a rest day: never breaks a streak
+    const w=weekKey(d);if(!used[w]){used[w]=k;continue} // one free miss per week
+    break}
+  out.frozeOn=used[weekKey(t0)]||null;
+  return out;
+}
+function bumpDay(){
+  const hb=habit(),k=dayKey();const before=hb.days[k]||0;hb.days[k]=before+1;const after=before+1;const m=[];
+  if(before<MIN_DAY&&after>=MIN_DAY){const st=streakInfo();
+    if(st.n>(hb.best||0)&&st.n>=2){hb.best=st.n;m.push({k:"best",text:"New best streak: "+st.n+" days"})}
+    else{hb.best=Math.max(hb.best||0,st.n);m.push({k:"streak",text:st.n>1?"Streak safe: "+st.n+" days":"Day 1 of your streak"})}}
+  if(before<GOAL&&after>=GOAL)m.push({k:"goal",text:"Daily goal hit: "+GOAL+" today"});
+  return m;
+}
+function ringSvg(n,goal){
+  const r=38,c=2*Math.PI*r,frac=Math.min(1,n/goal);const ns="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 92 92");svg.setAttribute("class","ring");svg.setAttribute("role","img");svg.setAttribute("aria-label",n+" of "+goal+" questions today");
+  const mk=(tag,a)=>{const e=document.createElementNS(ns,tag);for(const k in a)e.setAttribute(k,a[k]);svg.append(e);return e};
+  mk("circle",{cx:46,cy:46,r,fill:"none",stroke:"var(--line)","stroke-width":10});
+  if(frac>0)mk("circle",{cx:46,cy:46,r,fill:"none",stroke:frac>=1?"var(--good)":"var(--deck,var(--accent))","stroke-width":10,"stroke-dasharray":(c*frac)+" "+c,transform:"rotate(-90 46 46)"});
+  const t=mk("text",{x:46,y:50,"text-anchor":"middle","font-size":24});t.textContent=n;
+  const t2=mk("text",{x:46,y:66,"text-anchor":"middle","font-size":12,style:"font-weight:600"});t2.textContent="of "+goal;
+  return svg;
+}
+function habitCard(){
+  const n=todayCount(),st=streakInfo();const left=MIN_DAY-n;
+  const line=st.sunday&&n<MIN_DAY?"Sunday is a rest day. Your streak is safe, and anything you do still counts.":
+    n<MIN_DAY?(st.n?"Answer "+left+" more today to keep it going.":"Answer "+left+" today to start a streak."):
+    n<GOAL?"Streak safe today. "+(GOAL-n)+" more fills the ring.":"Ring full. Anything more is bonus.";
+  const wd=st.frozeOn?new Date(st.frozeOn+"T12:00:00").toLocaleDateString("en-US",{weekday:"long"}):"";
+  const freeze=st.frozeOn?"This week's free miss covered "+wd+".":"1 free miss left this week. Sundays are rest days.";
+  return h("div",{class:"card habit"},ringSvg(n,GOAL),
+    h("div",{style:"display:flex;flex-direction:column;gap:4px;min-width:0"},
+      h("div",{class:"streak",text:st.n===1?"1-day streak":st.n+"-day streak"}),
+      h("div",{class:"line",text:line}),
+      h("div",{class:"muted small",text:freeze+(Math.max(habit().best||0,st.n)>1?" Best: "+Math.max(habit().best||0,st.n)+" days.":"")})));
+}
+function momentBanner(ms){return ms&&ms.length?h("div",{class:"moment",role:"status",text:ms[ms.length-1].text}):null}
+function sessionMoments(s){
+  const r=s.results;const out=[];const seen=new Set();
+  if(r.length>=5&&r.every(x=>x.ok))out.push({k:"perfect",text:"Perfect set"});
+  for(const m of s.moments||[])if(!seen.has(m.text)){seen.add(m.text);out.push(m)}
+  return out;
+}
+function calibrationLine(r){
+  const rated=r.filter(x=>x.conf);if(!rated.length)return null;
+  const sure=rated.filter(x=>x.conf==="sure"),sureRight=sure.filter(x=>x.ok).length,lucky=rated.filter(x=>x.conf==="guess"&&x.ok).length,sureWrong=sure.length-sureRight;
+  let t="Sure on "+sure.length+", right on "+sureRight+".";
+  if(lucky)t+=" "+lucky+" lucky guess"+(lucky>1?"es":"")+" coming back tomorrow.";
+  if(sureWrong)t+=" "+sureWrong+" sure-but-wrong: those are the ones worth a second look.";
+  return h("p",{class:"small",style:"margin:0",text:t});
+}
+function moreButton(deck,mode){
+  const n=todayCount();
+  return h("button",{class:"big primary",onclick:()=>go(mode==="handsfree"?"handsfree":"quick5",deck)},mode==="handsfree"?"10 more, hands-free":"5 more",
+    h("span",{class:"sub",text:n>=GOAL?"Today: "+n+" · goal hit":"Today: "+n+" of "+GOAL}));
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function interleave(qs){ // spread topics so new cards aren't all one topic
@@ -382,21 +472,23 @@ function viewUnits(deck){
 function runUnit(deck,idx,retestQs){
   const u=unitsFor(deck)[idx];if(!u)return viewUnits(deck);
   S.units=S.units||{};if(!S.units[u.id]){S.units[u.id]={runs:0,started:now(),last:0};save()}
-  sess={mode:"unit",deck,unit:u,retest:!!retestQs,queue:retestQs||u.qs.slice(),i:0,results:[],opts:{},started:now()};
+  sess={mode:"unit",deck,unit:u,retest:!!retestQs,queue:retestQs||u.qs.slice(),i:0,results:[],opts:{},started:now(),moments:[]};
   title((retestQs?"Retest · ":"Unit · ")+u.name);
   app.replaceChildren();showQ();
 }
 function unitSummary(){
   const s=sess,r=s.results,right=r.filter(x=>x.ok).length,score=Math.round(100*right/Math.max(1,r.length));const missed=r.filter(x=>!x.ok);
-  const u=s.unit,deck=s.deck;
+  const u=s.unit,deck=s.deck;const moms=sessionMoments(s);
   if(!s.retest)finishUnitRun(u,score);
   endSession();app.replaceChildren();window.scrollTo(0,0);
   const rec2=unitRec(u);const nx=nextUnit(deck);
   app.append(h("div",{class:"card",style:"text-align:center"},h("div",{class:"topic",text:(s.retest?"Retest · ":"")+unitLabel(u)}),h("h2",{text:score+"%"}),h("p",{style:"margin:0",text:right+" of "+r.length+" right"}),
-      !s.retest&&rec2?h("p",{class:"muted small",style:"margin:0",text:"The full unit comes back in "+fmtDur(rec2.due-now())+". Misses come back in 10 minutes, then 1, 3, 7 and 21 days."}):null),
+      !s.retest&&rec2?h("p",{class:"muted small",style:"margin:0",text:"The full unit comes back in "+fmtDur(rec2.due-now())+". Misses come back in 10 minutes, then 1, 3, 7 and 21 days."}):null,calibrationLine(r)),
+    moms.length?h("div",{class:"moments"},moms.slice(-3).map(m=>h("div",{class:"moment",text:m.text}))):null,
     missed.length?h("button",{class:"big primary",onclick:()=>runUnit(deck,u.idx,shuffle(missed.map(x=>x.q)))},"Retest my "+missed.length+" miss"+(missed.length>1?"es":"")+" now"):null,
     missed.length?h("div",{class:"card"},h("h3",{text:"Missed"}),h("ul",{class:"clean"},missed.map(x=>h("li",{},h("b",{text:x.q.q+" "}),h("span",{class:"muted",text:"→ "+x.q.choices[x.q.answer]}))))):null,
     !missed.length&&nx&&nx.id!==u.id?h("button",{class:"big primary",onclick:()=>go("unit",deck+"-"+nx.idx)},"Next unit",h("span",{class:"sub",text:unitLabel(nx)})):null,
+    h("button",{class:"big",onclick:()=>go("quick5",deck)},"5 more",h("span",{class:"sub",text:todayCount()>=GOAL?"Today: "+todayCount()+" · goal hit":"Today: "+todayCount()+" of "+GOAL})),
     h("div",{class:"grid2"},h("button",{class:"big",onclick:()=>go("units",deck)},"All units"),h("button",{class:"big",onclick:()=>go("home",deck)},"Home")));
 }
 
@@ -492,6 +584,7 @@ function viewHome(){
   const nd=nextDueIn(deck);
   app.append(...[
     deckTabs(deck,id=>go("home",id)),
+    habitCard(),
     empty?h("div",{class:"card"},h("h3",{text:DECKS[deck].name+" deck not loaded yet"}),h("p",{class:"muted",text:"The researched "+DECKS[deck].exam+" questions will appear here when they're ready. You can also paste a deck in Decks."}),h("button",{class:"big",onclick:()=>go("decks")},"Load a deck")):
     [h("button",{class:"big primary",onclick:()=>go("quick5",deck)},"Quick 5",h("span",{class:"sub",text:"5 questions · about 60 seconds"})),
      (()=>{const nx=nextUnit(deck);return nx?h("button",{class:"big",style:"flex-direction:row;justify-content:space-between;text-align:left",onclick:()=>go("unit",deck+"-"+nx.idx)},
@@ -527,7 +620,7 @@ function startSession(mode,deck,opts={}){
   if(!L.questions.length){viewHome();return}
   const n=DECKS[deck].ordered?LOADED[deck].questions.length:mode==="quick5"?5:mode==="handsfree"?10:20;
   const queue=pickQueue(deck,n,Object.assign({startedUnits:mode==="quick5"||mode==="handsfree"},opts));
-  sess={mode,deck,queue,i:0,results:[],opts,started:now()};
+  sess={mode,deck,queue,i:0,results:[],opts,started:now(),moments:[]};
   title({quick5:"Quick 5",study:opts.topic?"Drill: "+opts.topic:"Study",handsfree:"Hands-free"}[mode]+" · "+DECKS[deck].name);
   if(DECKS[deck].ordered&&mode==="study")title("Pre-trip drill");
   if(mode==="handsfree")return viewHandsIntro();
@@ -556,7 +649,7 @@ function showQ(){
     app.append(btn);
   }else{
     const box=h("div",{class:"choices"});
-    order.forEach((ci,pos)=>{const b=h("button",{class:"choice","data-ci":ci,onclick:()=>answerMC(q,ci,box)},h("span",{class:"k",text:LETTERS[pos]}),h("span",{text:q.choices[ci]}));box.append(b)});
+    order.forEach((ci,pos)=>{const b=h("button",{class:"choice","data-ci":ci,onclick:()=>pickMC(q,ci,box)},h("span",{class:"k",text:LETTERS[pos]}),h("span",{text:q.choices[ci]}));box.append(b)});
     app.append(box);
   }
 }
@@ -566,29 +659,47 @@ function revealRecall(q,card){
   app.append(h("p",{class:"muted small",style:"margin:0;text-align:center",text:"Did you have it?"}),
     h("div",{class:"grid2"},h("button",{class:"big",style:"border-color:var(--bad)",onclick:()=>record(q,false,true)},"Missed it"),h("button",{class:"big",style:"border-color:var(--good)",onclick:()=>record(q,true,true)},"Got it")));
 }
-function answerMC(q,ci,box){
+function pickMC(q,ci,box){ // with "sure or guess" on, picking an answer asks how sure you are before it's checked
+  if(!S.settings.confidence)return answerMC(q,ci,box);
+  for(const b of box.children)b.classList.toggle("picked",+b.dataset.ci===ci);
+  let row=document.getElementById("confRow");
+  if(!row){row=h("div",{id:"confRow",class:"conf",style:"display:flex;flex-direction:column;gap:8px"},
+      h("p",{class:"muted small",style:"margin:0;text-align:center",text:"How sure are you? Tap another answer to change it."}),
+      h("div",{class:"grid2"},
+        h("button",{class:"big",id:"confGuess",onclick:()=>answerMC(q,+row.dataset.ci,box,"guess")},"Guess",h("span",{class:"sub",text:"Not sure"})),
+        h("button",{class:"big primary",id:"confSure",style:"font-size:24px",onclick:()=>answerMC(q,+row.dataset.ci,box,"sure")},"Sure",h("span",{class:"sub",text:"I know it"}))));
+    app.append(row)}
+  row.dataset.ci=ci;row.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function answerMC(q,ci,box,conf){
+  if(!sess)return;const row=document.getElementById("confRow");if(row)row.remove();
   const ok=ci===q.answer;
-  for(const b of box.children){b.disabled=true;const c=+b.dataset.ci;if(c===q.answer)b.classList.add("right");else if(c===ci)b.classList.add("wrong")}
-  grade(q,ok,sess.deck);sess.results.push({q,ok,picked:ci});
-  const fb=h("div",{class:"feedback "+(ok?"ok":"no")},h("div",{class:"verdict",text:ok?"Correct":"Not quite"}),
+  for(const b of box.children){b.disabled=true;b.classList.remove("picked");const c=+b.dataset.ci;if(c===q.answer)b.classList.add("right");else if(c===ci)b.classList.add("wrong")}
+  const ms=grade(q,ok,sess.deck,conf).slice();sess.results.push({q,ok,picked:ci,conf});
+  let run=0;for(let i=sess.results.length-1;i>=0&&sess.results[i].ok;i--)run++;
+  if(ok&&run>=5&&run%5===0){const m={k:"row",text:run+" in a row!"};ms.push(m);sess.moments.push(m)}
+  const verdict=ok?(conf==="guess"?"Correct, but a guess":"Correct"):(conf==="sure"?"Sure, but wrong":"Not quite");
+  const fb=h("div",{class:"feedback "+(ok?"ok":"no")},h("div",{class:"verdict",text:verdict}),
     !ok?h("div",{},h("b",{text:"Answer: "}),q.choices[q.answer]):null, q.explain?h("div",{text:q.explain}):null, srcNode(q.source));
   const last=sess.i+1>=sess.queue.length&&(sess.mode!=="study"||DECKS[sess.deck].ordered);
   const next=h("button",{class:"big primary",onclick:()=>{sess.i++;showQ()}},last?"Finish":"Next");
-  app.append(fb,next);
-  if(!ok)fb.append(h("div",{class:"small muted",text:"This one comes back in about 10 minutes."}));
+  app.append(momentBanner(ms),fb,next);
+  if(ok&&conf==="guess")fb.append(h("div",{class:"small muted",text:"A lucky guess doesn't count as known yet, so it comes back tomorrow."}));
+  if(!ok)fb.append(h("div",{class:"small muted",text:conf==="sure"?"These are the ones that cost points on exam day. It comes back in about 10 minutes.":"This one comes back in about 10 minutes."}));
   next.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 function record(q,ok){grade(q,ok,sess.deck);sess.results.push({q,ok});sess.i++;showQ()}
 function showSummary(keepSpeech){
   if(sess&&sess.mode==="unit")return unitSummary();
   const r=sess.results,right=r.filter(x=>x.ok).length;const deck=sess.deck;const mode=sess.mode;
-  const missed=r.filter(x=>!x.ok);
+  const missed=r.filter(x=>!x.ok);const moms=sessionMoments(sess);
   endSession(false,keepSpeech);app.replaceChildren();
   const c=counts(deck);
   app.append(h("div",{class:"card",style:"text-align:center"},h("h2",{text:right+" of "+r.length+" right"}),
-    h("p",{class:"muted",style:"margin:0",text:missed.length?"Missed questions come back in about 10 minutes, then 1, 3, 7 and 21 days as you get them right.":"Each one comes back in 1 day, then 3, 7 and 21 as you keep getting it."})),
+    h("p",{class:"muted",style:"margin:0",text:missed.length?"Missed questions come back in about 10 minutes, then 1, 3, 7 and 21 days as you get them right.":"Each one comes back in 1 day, then 3, 7 and 21 as you keep getting it."}),calibrationLine(r)),
+    moms.length?h("div",{class:"moments"},moms.slice(-3).map(m=>h("div",{class:"moment",text:m.text}))):null,
     missed.length?h("div",{class:"card"},h("h3",{text:"Review"}),h("ul",{class:"clean"},missed.map(x=>h("li",{},h("b",{text:x.q.q+" "}),h("span",{class:"muted",text:"→ "+x.q.choices[x.q.answer]}))))):null,
-    DECKS[deck].ordered?h("button",{class:"big primary",onclick:()=>go(mode==="handsfree"?"handsfree":"study",deck)},"Run it again"):h("button",{class:"big primary",onclick:()=>go(mode==="handsfree"?"handsfree":"quick5",deck)},mode==="handsfree"?"10 more, hands-free":"5 more"),
+    DECKS[deck].ordered?h("button",{class:"big primary",onclick:()=>go(mode==="handsfree"?"handsfree":"study",deck)},"Run it again"):moreButton(deck,mode),
     h("div",{class:"grid2"},DECKS[deck].ordered?null:h("button",{class:"big",onclick:()=>go("dash",deck)},"Dashboard"),h("button",{class:"big",onclick:()=>go("home",DECKS[deck].ordered?"cdl":deck)},"Home")),
     DECKS[deck].ordered?null:h("p",{class:"muted small",style:"text-align:center;margin:0",text:c.due+" due now in "+DECKS[deck].name}));
 }
@@ -795,7 +906,8 @@ function viewSettings(){
   app.append(
     h("div",{class:"card"},h("h3",{text:"Hands-free"}),h("label",{class:"row",for:"rate"},h("span",{text:"Reading speed"}),rate),chk("autoNext","Move on by itself after the explanation","autoNext"),
       h("button",{class:"big",onclick:()=>speak("Testing. Question one. A deck guard is required above thirty inches.")},"Test the voice")),
-    h("div",{class:"card"},h("h3",{text:"Questions"}),chk("shuffle","Shuffle answer order","shuffle")),
+    h("div",{class:"card"},h("h3",{text:"Questions"}),chk("shuffle","Shuffle answer order","shuffle"),chk("confidence","Ask \"sure or guess\" before checking an answer","confidence"),
+      h("p",{class:"muted small",style:"margin:0",text:"A right answer you guessed comes back tomorrow instead of moving ahead. Not used in hands-free or exam sim."})),
     h("div",{class:"card"},h("h3",{text:"Exam sim"}),...DECK_IDS.map(id=>{const c=examCfg(id);return h("div",{style:"display:flex;flex-direction:column;gap:8px"},h("b",{text:DECKS[id].name}),
       num("en-"+id,"Questions",c.n||50,v=>st.examN[id]=v),num("em-"+id,"Minutes",c.min,v=>st.examMin[id]=v))})),
     h("div",{class:"card"},h("h3",{text:"Move progress"}),
@@ -818,7 +930,9 @@ function resetCard(){
 /* ===== Keyboard (desktop / Bluetooth keyboard) ===== */
 document.addEventListener("keydown",e=>{
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
-  const k=e.key.toUpperCase();const i=LETTERS.indexOf(k)>-1?LETTERS.indexOf(k):"1234".indexOf(k);
+  const k=e.key.toUpperCase();
+  const cr=document.getElementById("confRow");if(cr&&(k==="S"||k==="G")){document.getElementById(k==="S"?"confSure":"confGuess").click();e.preventDefault();return}
+  const i=LETTERS.indexOf(k)>-1?LETTERS.indexOf(k):"1234".indexOf(k);
   if(i>-1){const bs=[...app.querySelectorAll(".choices .choice:not(:disabled), .letters button:not(:disabled)")];if(bs[i]){bs[i].click();e.preventDefault()}}
   if(k==="ENTER"||k===" "){const p=app.querySelector(".big.primary");if(p&&!p.disabled&&document.activeElement===document.body){p.click();e.preventDefault()}}
 });
