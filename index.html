@@ -131,6 +131,19 @@ ul.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .moment{border:3px solid var(--ink);background:var(--accent);color:var(--accent-ink);border-radius:var(--r);padding:10px 14px;font-family:var(--f-display);font-size:22px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;text-align:center}
 .moments{display:flex;flex-direction:column;gap:8px}
 .conf .big{min-height:72px}
+.mmap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{display:flex;flex-direction:column;gap:2px;text-align:left;border:3px solid var(--line);border-radius:12px;padding:10px;background:var(--card);min-height:72px;cursor:pointer;font-size:15px;font-weight:700;line-height:1.2}
+.tile .sub{font-size:13px}
+.tile.m-new{border-style:dashed}
+.tile.m-weak{border-color:var(--bad);background:var(--bad-bg)}
+.tile.m-learn{border-color:var(--accent)}
+.tile.m-done{border-color:var(--good);background:var(--good-bg)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:2px solid;margin-right:5px;vertical-align:-1px}
+.pathbar{height:14px;border-radius:4px;background:var(--line);overflow:hidden;display:flex}
+.pathbar i{display:block;height:100%}
+.recap .big-n{font-family:var(--f-display);font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+input[type=date]{font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
 @media (prefers-reduced-motion: no-preference){.progress i{transition:width .3s}.moment{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}}
 </style>
 <style>.tabs{display:none}</style>
@@ -213,7 +226,7 @@ const READY_N=50, READY_PCT=85, LOG_CAP=300;
 const LS_KEY="lq.v1";
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
-function freshState(){return{v:1,srs:{},log:{},exams:{},imported:{},units:{},settings:{rate:1,autoNext:true,shuffle:true,confidence:true,examN:{},examMin:{}},updated:0}}
+function freshState(){return{v:1,srs:{},log:{},exams:{},imported:{},units:{},settings:{rate:1,autoNext:true,shuffle:true,confidence:true,examN:{},examMin:{},target:{}},updated:0}}
 let S=(()=>{try{const s=JSON.parse(lsGet(LS_KEY)||"null");if(s&&s.v===1){const f=freshState();return Object.assign(f,s,{settings:Object.assign(f.settings,s.settings||{})})}}catch(e){}return freshState()})();
 let dirty=false,saveTimer=null;
 function save(){S.updated=Date.now();lsSet(LS_KEY,JSON.stringify(S));dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(sync,15000)}
@@ -236,7 +249,11 @@ function mergeInto(a,b){ // merge remote b into local a
   for(const [d,arr] of Object.entries(b.exams||{})){const seen=new Set((a.exams[d]||[]).map(x=>x.t));a.exams[d]=(a.exams[d]||[]).concat(arr.filter(x=>!seen.has(x.t))).sort((x,y)=>x.t-y.t).slice(-30)}
   a.units=a.units||{};for(const [u,r] of Object.entries(b.units||{})){const l=a.units[u];if(!l||(r.last||0)>(l.last||0))a.units[u]=r}
   for(const [d,dk] of Object.entries(b.imported||{})){const l=a.imported[d];if(!l||(dk.importedAt||0)>(l.importedAt||0))a.imported[d]=dk}
-  if(b.habit){a.habit=a.habit||{days:{},best:0};a.habit.days=a.habit.days||{};for(const [k,v] of Object.entries(b.habit.days||{}))a.habit.days[k]=Math.max(a.habit.days[k]||0,v||0);a.habit.best=Math.max(a.habit.best||0,b.habit.best||0)}
+  if(b.habit){a.habit=a.habit||{days:{},best:0};a.habit.days=a.habit.days||{};for(const [k,v] of Object.entries(b.habit.days||{}))a.habit.days[k]=Math.max(a.habit.days[k]||0,v||0);a.habit.best=Math.max(a.habit.best||0,b.habit.best||0);
+    a.habit.dd=a.habit.dd||{};for(const [dk,m] of Object.entries(b.habit.dd||{})){const t=a.habit.dd[dk]=a.habit.dd[dk]||{};for(const [k,v] of Object.entries(m))t[k]=Math.max(t[k]||0,v||0)}
+    a.habit.blitz=a.habit.blitz||{};for(const [dk,v] of Object.entries(b.habit.blitz||{}))a.habit.blitz[dk]=Math.max(a.habit.blitz[dk]||0,v||0);
+    a.habit.snap=Object.assign({},b.habit.snap||{},a.habit.snap||{});
+    if((b.habit.recapSeen||"")>(a.habit.recapSeen||""))a.habit.recapSeen=b.habit.recapSeen}
   if((b.updated||0)>(a.updated||0))a.settings=Object.assign(a.settings,b.settings||{});
   a.updated=Math.max(a.updated||0,b.updated||0);
 }
@@ -325,7 +342,7 @@ function grade(q,ok,deck,conf){ // conf: "sure" | "guess" | undefined (no rating
   else{r.b=0;r.w++;if(conf==="sure")r.cw=(r.cw||0)+1}
   r.d=t+INTERVALS[Math.max(r.b,0)];r.t=t;S.srs[q.id]=r;
   (S.log[deck]=S.log[deck]||[]).push([q.id,ok?1:0,t]);if(S.log[deck].length>LOG_CAP)S.log[deck].splice(0,S.log[deck].length-LOG_CAP);
-  const moments=bumpDay();
+  const moments=bumpDay(deck);
   if(ok&&conf!=="guess"&&missesBefore>=2)moments.unshift({k:"comeback",text:"Beat one that got you "+missesBefore+" times"});
   save();
   if(sess&&sess.moments)sess.moments.push(...moments);
@@ -353,13 +370,154 @@ function streakInfo(){
   out.frozeOn=used[weekKey(t0)]||null;
   return out;
 }
-function bumpDay(){
-  const hb=habit(),k=dayKey();const before=hb.days[k]||0;hb.days[k]=before+1;const after=before+1;const m=[];
+function bumpDay(deck){
+  const hb=habit(),k=dayKey();const before=hb.days[k]||0;hb.days[k]=before+1;
+  if(deck){hb.dd=hb.dd||{};const m=hb.dd[deck]=hb.dd[deck]||{};m[k]=(m[k]||0)+1}
+  snapWeek();const after=before+1;const m=[];
   if(before<MIN_DAY&&after>=MIN_DAY){const st=streakInfo();
     if(st.n>(hb.best||0)&&st.n>=2){hb.best=st.n;m.push({k:"best",text:"New best streak: "+st.n+" days"})}
     else{hb.best=Math.max(hb.best||0,st.n);m.push({k:"streak",text:st.n>1?"Streak safe: "+st.n+" days":"Day 1 of your streak"})}}
   if(before<GOAL&&after>=GOAL)m.push({k:"goal",text:"Daily goal hit: "+GOAL+" today"});
   return m;
+}
+/* ===== Progress: mastery map, ready-by date, weekly recap ===== */
+const TARGETS={builder:"2026-12-14",realestate:"2027-01-09",cdl:"2027-01-31"}; // defaults; change in Settings
+function targetDate(deck){return(S.settings.target||{})[deck]||TARGETS[deck]||""}
+function fmtDay(k,opt){return new Date(k+"T12:00:00").toLocaleDateString("en-US",opt||{weekday:"short",month:"short",day:"numeric"})}
+function addDays(k,n){const d=new Date(k+"T12:00:00");d.setDate(d.getDate()+n);return dayKey(d)}
+function snapWeek(){ // learned count per deck at the start of each week, for "+N learned this week"
+  const hb=habit();hb.snap=hb.snap||{};const w=weekKey(new Date());if(hb.snap[w])return;
+  const o={};for(const id of DECK_IDS)if(LOADED[id]&&LOADED[id].questions.length)o[id]=counts(id).learned;hb.snap[w]=o;
+  const keys=Object.keys(hb.snap).sort();while(keys.length>12)delete hb.snap[keys.shift()];
+}
+function topicMastery(deck){
+  const by={};for(const q of LOADED[deck].questions){const t=by[q.topic]=by[q.topic]||{topic:q.topic,n:0,seen:0,learned:0,c:0,w:0};t.n++;const r=rec(q.id);if(r){t.seen++;if(r.b>=2)t.learned++;t.c+=r.c;t.w+=r.w}}
+  return Object.values(by).map(t=>{const a=t.c+t.w,acc=a?t.c/a:null;
+    t.level=!t.seen?"new":t.learned/t.n>=.8&&(acc??0)>=.85?"done":a>=3&&acc<.7?"weak":"learn";t.acc=acc;return t});
+}
+function deckPace(deck){ // answers a day in this deck, averaged over the last 7 days you've been using it
+  const dd=(habit().dd||{})[deck]||{};const first=Object.keys(dd).sort()[0];if(!first)return 0;
+  let sum=0,span=0;const d=new Date();d.setHours(12,0,0,0);
+  for(let i=0;i<7;i++){const k=dayKey(d);if(k<first)break;sum+=dd[k]||0;span++;d.setDate(d.getDate()-1)}
+  return span?sum/span:0;
+}
+function readyBy(deck){
+  const c=counts(deck);const learning=c.total-c.nw-c.learned;
+  const work=c.nw*3+learning*2; // rough answers still needed: a new question takes ~3 spaced answers to stick, one in progress ~2
+  const pace=deckPace(deck);const today=dayKey();const tgt=targetDate(deck);
+  const daysLeft=tgt?Math.max(0,Math.round((new Date(tgt+"T12:00:00")-new Date(today+"T12:00:00"))/864e5)):null;
+  const days=pace>=1?Math.ceil(work/pace):null;const date=days!=null?addDays(today,days):null;
+  return{c,work,pace,date,tgt,daysLeft,need:daysLeft?Math.ceil(work/daysLeft):work,onTrack:date&&tgt?date<=tgt:null};
+}
+function readyByText(deck){
+  const r=readyBy(deck);if(!r.c.total)return"";
+  if(!r.work)return"Every question learned. Keep the reviews going and watch readiness.";
+  const tg=r.tgt?fmtDay(r.tgt,{month:"short",day:"numeric"}):"";
+  if(!r.date)return"Study a few days and I'll estimate your ready-by date."+(tg&&r.daysLeft?" To learn all "+r.c.total+" by your "+tg+" target: about "+r.need+" answers a day.":"");
+  let t="At about "+Math.round(r.pace)+" a day, every question learned by "+fmtDay(r.date,{month:"short",day:"numeric"})+".";
+  if(tg)t+=r.onTrack?" That beats your "+tg+" target.":r.daysLeft?" Your target is "+tg+": about "+r.need+" a day gets you there.":" Your "+tg+" target has passed. Change it in Settings.";
+  return t;
+}
+function pathCard(deck){
+  const c=counts(deck);if(!c.total)return null;const learning=c.total-c.nw-c.learned;const tm=topicMastery(deck);const done=tm.filter(t=>t.level==="done").length;
+  return h("div",{class:"card",style:"gap:8px"},
+    h("div",{style:"display:flex;justify-content:space-between;gap:8px;align-items:baseline"},h("h3",{text:"Path to exam ready"}),h("span",{class:"small muted",text:done+" of "+tm.length+" topics mastered"})),
+    h("div",{class:"pathbar",role:"img","aria-label":c.learned+" learned, "+learning+" in progress, "+c.nw+" not started"},
+      h("i",{style:"width:"+(100*c.learned/c.total)+"%;background:var(--good)"}),h("i",{style:"width:"+(100*learning/c.total)+"%;background:var(--deck,var(--accent))"})),
+    h("div",{class:"small",text:c.learned+" learned · "+learning+" in progress · "+c.nw+" not started"}),
+    h("div",{class:"small muted",text:readyByText(deck)}));
+}
+function masteryMap(deck){
+  const tm=topicMastery(deck).sort((a,b)=>({weak:0,learn:1,new:2,done:3}[a.level]-{weak:0,learn:1,new:2,done:3}[b.level])||a.topic.localeCompare(b.topic));
+  const lab={new:"Not started",weak:"Weak",learn:"Learning",done:"Mastered"};
+  return h("div",{class:"card"},h("h3",{text:"Mastery map"}),
+    h("div",{class:"legend"},h("span",{},h("i",{style:"border-color:var(--bad);background:var(--bad-bg)"}),"Weak"),h("span",{},h("i",{style:"border-color:var(--accent)"}),"Learning"),h("span",{},h("i",{style:"border-color:var(--good);background:var(--good-bg)"}),"Mastered"),h("span",{},h("i",{style:"border-color:var(--line);border-style:dashed"}),"Not started")),
+    h("div",{class:"mmap"},tm.map(t=>h("button",{class:"tile m-"+t.level,onclick:()=>{location.hash="drill-"+deck+"-"+encodeURIComponent(t.topic)},"aria-label":t.topic+": "+lab[t.level]+", "+t.learned+" of "+t.n+" learned. Tap to drill."},
+      h("span",{text:t.topic}),h("span",{class:"sub",text:lab[t.level]+" · "+t.learned+"/"+t.n+(t.acc!=null?" · "+Math.round(100*t.acc)+"%":"")})))),
+    h("p",{class:"muted small",style:"margin:0",text:"Mastered = 80% of the topic's questions learned and 85% right. Tap a topic to drill it."}));
+}
+function weekStats(wk){ // wk = Monday's day key
+  const hb=habit();const days=[];let answered=0,met=0;
+  for(let i=0;i<7;i++){const k=addDays(wk,i);const n=hb.days[k]||0;days.push(n);answered+=n;if(n>=MIN_DAY)met++}
+  const t0=new Date(wk+"T00:00:00").getTime(),t1=t0+7*864e5;let c=0,n=0;
+  for(const id of DECK_IDS)for(const x of S.log[id]||[])if(x[2]>=t0&&x[2]<t1){n++;c+=x[1]}
+  return{wk,days,answered,met,acc:n?Math.round(100*c/n):null};
+}
+function recapWeek(){const d=new Date();return d.getDay()===1?addDays(weekKey(d),-7):weekKey(d)} // Sunday: this week; Monday: last week
+function showRecapOnHome(){const d=new Date().getDay();return(d===0||d===1)&&habit().recapSeen!==recapWeek()&&weekStats(recapWeek()).answered>0}
+function recapCard(wk,compact,deck){
+  const s=weekStats(wk),p=weekStats(addDays(wk,-7));const hb=habit();const st=streakInfo();
+  const snapA=(hb.snap||{})[wk]||null,snapB=(hb.snap||{})[addDays(wk,7)]||null;
+  const learnedLines=DECK_IDS.filter(id=>LOADED[id].questions.length&&(hb.dd||{})[id]&&Object.keys(hb.dd[id]).some(k=>k>=wk&&k<addDays(wk,7))).map(id=>{
+    const now=counts(id).learned;const end=snapB&&snapB[id]!=null?snapB[id]:now;const gain=snapA&&snapA[id]!=null?end-snapA[id]:null;
+    return h("li",{text:DECKS[id].name+": "+end+" of "+LOADED[id].questions.length+" learned"+(gain!=null?" ("+(gain>=0?"+":"")+gain+" this week)":"")+". "+readyByText(id)})});
+  const trend=s.acc==null?"":p.acc==null?s.acc+"% right":s.acc+"% right ("+(s.acc>=p.acc?"up":"down")+" from "+p.acc+"%)";
+  const box=h("div",{class:"card recap"},h("h3",{text:"Week of "+fmtDay(wk,{month:"short",day:"numeric"})}),
+    h("div",{class:"stat-row"},h("div",{class:"stat"},h("b",{text:s.answered}),h("span",{text:"answered"})),h("div",{class:"stat"},h("b",{text:s.met}),h("span",{text:"streak days"})),h("div",{class:"stat"},h("b",{text:s.acc==null?"—":s.acc+"%"}),h("span",{text:"right"}))),
+    h("p",{class:"small",style:"margin:0",text:[trend,"Streak: "+st.n+" day"+(st.n===1?"":"s")+".",p.answered?"Last week: "+p.answered+" answered.":""].filter(Boolean).join(" ")}),
+    learnedLines.length?h("ul",{class:"clean small"},learnedLines):null);
+  if(compact)box.append(h("div",{class:"grid2"},h("button",{class:"big",onclick:()=>go("recap",deck)},"Full recap"),h("button",{class:"big",onclick:()=>{habit().recapSeen=recapWeek();save();box.remove()}},"Got it")));
+  return box;
+}
+function viewRecap(deck){
+  title("Weekly recap");habit().recapSeen=recapWeek();save();
+  const wk=weekKey(new Date());const st=streakInfo();
+  app.append(recapCard(wk),recapCard(addDays(wk,-7)),
+    h("p",{class:"muted small",style:"margin:0",text:"Weeks run Monday to Sunday. The recap shows on your home screen each Sunday and Monday. Best streak: "+Math.max(habit().best||0,st.n)+" days."}),
+    h("button",{class:"big primary",onclick:()=>go("quick5",deck)},"Quick 5"));
+}
+
+/* ===== Nemesis round and 60-second blitz ===== */
+function nemesisQs(deck){
+  const out=[];for(const q of LOADED[deck].questions){const r=rec(q.id);if(!r||!r.w)continue;const sc=(r.cw||0)*2+r.w-r.c*.5+(r.b===0?1:0)+(r.g||0)*.5;if(sc>0)out.push([sc,q])}
+  return out.sort((a,b)=>b[0]-a[0]).slice(0,10).map(x=>x[1]);
+}
+function blitzPool(deck){
+  const qs=LOADED[deck].questions.filter(q=>q.type!=="recall");let pool=qs.filter(q=>{const r=rec(q.id);return r&&r.b>=1});
+  if(pool.length<15)pool=qs.filter(q=>rec(q.id));return pool;
+}
+function viewBlitzIntro(deck){
+  title("60-second blitz · "+DECKS[deck].name);const pool=blitzPool(deck);const best=(habit().blitz||{})[deck]||0;
+  if(pool.length<10){app.append(h("div",{class:"card"},h("h2",{text:"Not yet"}),h("p",{style:"margin:0",text:"The blitz uses questions you've already seen. Answer at least 10 "+DECKS[deck].name+" questions first ("+pool.length+" so far)."})),h("button",{class:"big primary",onclick:()=>go("quick5",deck)},"Quick 5"));return}
+  app.append(h("div",{class:"card"},h("h2",{text:"60-second blitz"}),
+    h("p",{style:"margin:0",text:"Questions you've already seen, as many as you can in 60 seconds. Speed matters on the real exam, and quick recall means you really know it. Misses come straight back in your next Quick 5."}),
+    h("p",{class:"small muted",style:"margin:0",text:best?"Your best: "+best+" right.":"No best yet. Set one."})),
+    h("button",{class:"big primary",onclick:()=>runBlitz(deck,pool)},"Start"));
+}
+function runBlitz(deck,pool){
+  sess={mode:"blitz",deck,queue:shuffle(pool),i:0,results:[],moments:[],started:now(),endsAt:now()+60e3};
+  sess.timer=setInterval(()=>{if(!sess||sess.mode!=="blitz")return;const left=sess.endsAt-now();const el=document.getElementById("blitzT");if(el){el.textContent=Math.max(0,Math.ceil(left/1e3))+"s";el.classList.toggle("low",left<1e4)}if(left<=0&&!sess.lock)finishBlitz()},200);
+  blitzQ();
+}
+function blitzQ(){
+  if(!sess||sess.mode!=="blitz")return;if(now()>=sess.endsAt)return finishBlitz();
+  if(sess.i>=sess.queue.length){sess.queue=sess.queue.concat(shuffle(sess.queue));}
+  const q=sess.queue[sess.i];const order=prepChoices(q);const right=sess.results.filter(x=>x.ok).length;
+  app.replaceChildren();
+  app.append(h("div",{class:"qhead"},h("span",{text:right+" right"}),h("span",{class:"timer",id:"blitzT",text:Math.max(0,Math.ceil((sess.endsAt-now())/1e3))+"s"})),
+    h("div",{class:"progress"},h("i",{style:"width:"+Math.max(0,100*(sess.endsAt-now())/6e4)+"%"})),
+    h("div",{class:"card"},h("div",{class:"topic",text:q.topic}),h("p",{class:"qtext",text:q.q})));
+  const box=h("div",{class:"choices"});
+  order.forEach((ci,pos)=>box.append(h("button",{class:"choice","data-ci":ci,onclick:()=>{
+    if(sess.lock)return;sess.lock=true;const ok=ci===q.answer;
+    for(const b of box.children){b.disabled=true;const c=+b.dataset.ci;if(c===q.answer)b.classList.add("right");else if(c===ci)b.classList.add("wrong")}
+    sess.results.push({q,ok,picked:ci});bumpDay(sess.deck);
+    if(!ok){const r=S.srs[q.id];if(r){r.b=0;r.d=now();r.w++}} // a blitz miss comes straight back
+    save();const token=sess;
+    setTimeout(()=>{if(sess!==token)return;sess.lock=false;sess.i++;blitzQ()},ok?300:1100)}},h("span",{class:"k",text:LETTERS[pos]}),h("span",{text:q.choices[ci]}))));
+  app.append(box);
+}
+function finishBlitz(){
+  const s=sess;if(!s||s.mode!=="blitz")return;clearInterval(s.timer);sess=null;
+  const r=s.results,right=r.filter(x=>x.ok).length;const hb=habit();hb.blitz=hb.blitz||{};const prev=hb.blitz[s.deck]||0;
+  const isBest=right>prev;if(isBest)hb.blitz[s.deck]=right;save();sync();
+  const missed=[];const seen=new Set();for(const x of r)if(!x.ok&&!seen.has(x.q.id)){seen.add(x.q.id);missed.push(x)}
+  app.replaceChildren();window.scrollTo(0,0);
+  app.append(h("div",{class:"card",style:"text-align:center"},h("h2",{text:right+" right in 60 seconds"}),h("p",{class:"muted",style:"margin:0",text:r.length+" answered · "+(r.length?Math.round(100*right/r.length):0)+"% right"})),
+    isBest&&right?h("div",{class:"moment",text:prev?"New best: "+right+" (was "+prev+")":"First best: "+right}):h("p",{class:"small muted",style:"margin:0;text-align:center",text:"Your best: "+prev}),
+    missed.length?h("div",{class:"card"},h("h3",{text:"Missed (back in your next Quick 5)"}),h("ul",{class:"clean"},missed.map(x=>h("li",{},h("b",{text:x.q.q+" "}),h("span",{class:"muted",text:"→ "+x.q.choices[x.q.answer]}))))):null,
+    h("button",{class:"big primary",onclick:()=>{app.replaceChildren();viewBlitzIntro(s.deck)}},"Blitz again"),
+    h("div",{class:"grid2"},h("button",{class:"big",onclick:()=>go("quick5",s.deck)},"5 more"),h("button",{class:"big",onclick:()=>go("home",s.deck)},"Home")));
 }
 function ringSvg(n,goal){
   const r=38,c=2*Math.PI*r,frac=Math.min(1,n/goal);const ns="http://www.w3.org/2000/svg";
@@ -547,7 +705,7 @@ function autoDeck(){return "realestate";
   return"builder";                         // Nov 1 - Dec 14
 }
 function resolveDeck(d){d=(d||"").toLowerCase();return ALL_IDS.includes(d)?d:"realestate"}
-const MODES=["units","unit","home","quick5","study","handsfree","exam","dash","decks","settings","drill"];
+const MODES=["units","unit","home","quick5","study","handsfree","exam","dash","decks","settings","drill","nemesis","blitz","recap"];
 function parseRoute(){
   const hash=location.hash.replace(/^#/,"");
   if(hash){const [mode,deck,...rest]=hash.split("-");if(MODES.includes(mode))return{mode,deck:resolveDeck(deck),extra:rest.join("-")}}
@@ -570,7 +728,7 @@ function route(){
   document.getElementById("backBtn").hidden=r.mode==="home";
   app.replaceChildren();window.scrollTo(0,0);
   ({home:viewHome,quick5:()=>startSession("quick5",r.deck),study:()=>startSession("study",r.deck),drill:()=>startSession("study",r.deck,{topic:decodeURIComponent(r.extra||"")}),
-    handsfree:()=>startSession("handsfree",r.deck),units:()=>viewUnits(r.deck),unit:()=>runUnit(r.deck,+r.extra||0),exam:()=>viewExamIntro(r.deck),dash:()=>viewDash(r.deck),decks:viewDecks,settings:viewSettings}[r.mode]||viewHome)();
+    handsfree:()=>startSession("handsfree",r.deck),units:()=>viewUnits(r.deck),unit:()=>runUnit(r.deck,+r.extra||0),exam:()=>viewExamIntro(r.deck),dash:()=>viewDash(r.deck),nemesis:()=>startSession("nemesis",r.deck),blitz:()=>viewBlitzIntro(r.deck),recap:()=>viewRecap(r.deck),decks:viewDecks,settings:viewSettings}[r.mode]||viewHome)();
 }
 function title(t){document.getElementById("title").textContent=t}
 
@@ -586,6 +744,7 @@ function viewHome(){
   app.append(...[
     deckTabs(deck,id=>go("home",id)),
     habitCard(),
+    showRecapOnHome()?recapCard(recapWeek(),true,deck):null,
     empty?h("div",{class:"card"},h("h3",{text:DECKS[deck].name+" deck not loaded yet"}),h("p",{class:"muted",text:"The researched "+DECKS[deck].exam+" questions will appear here when they're ready. You can also paste a deck in Decks."}),h("button",{class:"big",onclick:()=>go("decks")},"Load a deck")):
     [h("button",{class:"big primary",onclick:()=>go("quick5",deck)},"Quick 5",h("span",{class:"sub",text:"5 questions · about 60 seconds"})),
      (()=>{const nx=nextUnit(deck);return nx?h("button",{class:"big",style:"flex-direction:row;justify-content:space-between;text-align:left",onclick:()=>go("unit",deck+"-"+nx.idx)},
@@ -594,12 +753,15 @@ function viewHome(){
        h("div",{class:"stat"},h("b",{text:c.due}),h("span",{text:"due now"})),
        h("div",{class:"stat"},h("b",{text:c.nw}),h("span",{text:"new"})),
        h("div",{class:"stat"},h("b",{text:rd.n?rd.pct+"%":"—"}),h("span",{text:"readiness"}))),
+     pathCard(deck),
      !c.due&&!c.nw&&nd?h("p",{class:"muted small",style:"margin:0;text-align:center",text:"Nothing due. Next review in "+fmtDur(nd)+"."}):null,
      h("div",{class:"grid2"},
        h("button",{class:"big",onclick:()=>go("handsfree",deck)},"Hands-free",h("span",{class:"sub",text:"Reads aloud"})),
        h("button",{class:"big",onclick:()=>go("units",deck)},"Units",h("span",{class:"sub",text:"Course order"})),
        h("button",{class:"big",onclick:()=>go("exam",deck)},"Exam sim",h("span",{class:"sub",text:"Practice test"})),
-       h("button",{class:"big",onclick:()=>go("dash",deck)},"Dashboard",h("span",{class:"sub",text:"Weak spots"}))),
+       h("button",{class:"big",onclick:()=>go("dash",deck)},"Dashboard",h("span",{class:"sub",text:"Mastery map"})),
+       h("button",{class:"big",onclick:()=>go("nemesis",deck)},"Nemesis 10",h("span",{class:"sub",text:"Your most-missed"})),
+       h("button",{class:"big",onclick:()=>go("blitz",deck)},"60-sec blitz",h("span",{class:"sub",text:(habit().blitz||{})[deck]?"Best: "+habit().blitz[deck]:"Speed round"}))),
      deck==="cdl"&&LOADED.pretrip.questions.length?h("div",{class:"card"},h("h3",{text:"Pre-trip inspection drill"}),h("p",{class:"muted small",style:"margin:0",text:LOADED.pretrip.questions.length+" steps in Michigan CDL Manual order. Say each one out loud, then check. Doesn't count toward CDL readiness."}),
        h("div",{class:"grid2"},h("button",{class:"big",onclick:()=>go("study","pretrip")},"On screen"),h("button",{class:"big",onclick:()=>go("handsfree","pretrip")},"Hands-free"))):null,
      LOADED[deck].src.length?h("p",{class:"muted small",style:"margin:0",text:DECKS[deck].name+" deck: "+LOADED[deck].src.join(" + ")+"."}):null],
@@ -620,9 +782,10 @@ function startSession(mode,deck,opts={}){
   const L=LOADED[deck];
   if(!L.questions.length){viewHome();return}
   const n=DECKS[deck].ordered?LOADED[deck].questions.length:mode==="quick5"?5:mode==="handsfree"?10:20;
-  const queue=pickQueue(deck,n,Object.assign({startedUnits:mode==="quick5"||mode==="handsfree"},opts));
+  const queue=mode==="nemesis"?nemesisQs(deck):pickQueue(deck,n,Object.assign({startedUnits:mode==="quick5"||mode==="handsfree"},opts));
+  if(mode==="nemesis"&&!queue.length){title("Nemesis round · "+DECKS[deck].name);app.append(h("div",{class:"card"},h("h2",{text:"No nemesis yet"}),h("p",{style:"margin:0",text:"Questions you miss (especially ones you were sure about) collect here. Come back after a few sessions."})),h("button",{class:"big primary",onclick:()=>go("quick5",deck)},"Quick 5"));return}
   sess={mode,deck,queue,i:0,results:[],opts,started:now(),moments:[]};
-  title({quick5:"Quick 5",study:opts.topic?"Drill: "+opts.topic:"Study",handsfree:"Hands-free"}[mode]+" · "+DECKS[deck].name);
+  title({quick5:"Quick 5",study:opts.topic?"Drill: "+opts.topic:"Study",handsfree:"Hands-free",nemesis:"Nemesis round"}[mode]+" · "+DECKS[deck].name);
   if(DECKS[deck].ordered&&mode==="study")title("Pre-trip drill");
   if(mode==="handsfree")return viewHandsIntro();
   showQ();
@@ -694,13 +857,14 @@ function showSummary(keepSpeech){
   if(sess&&sess.mode==="unit")return unitSummary();
   const r=sess.results,right=r.filter(x=>x.ok).length;const deck=sess.deck;const mode=sess.mode;
   const missed=r.filter(x=>!x.ok);const moms=sessionMoments(sess);
+  if(mode==="nemesis"){const beat=r.filter(x=>x.ok&&x.conf!=="guess").length;moms.unshift({k:"nem",text:beat?"Beat "+beat+" of your "+r.length+" nemesis questions":"Nemesis wins this round. They'll be back."})}
   endSession(false,keepSpeech);app.replaceChildren();
   const c=counts(deck);
   app.append(h("div",{class:"card",style:"text-align:center"},h("h2",{text:right+" of "+r.length+" right"}),
     h("p",{class:"muted",style:"margin:0",text:missed.length?"Missed questions come back in about 10 minutes, then 1, 3, 7 and 21 days as you get them right.":"Each one comes back in 1 day, then 3, 7 and 21 as you keep getting it."}),calibrationLine(r)),
     moms.length?h("div",{class:"moments"},moms.slice(-3).map(m=>h("div",{class:"moment",text:m.text}))):null,
     missed.length?h("div",{class:"card"},h("h3",{text:"Review"}),h("ul",{class:"clean"},missed.map(x=>h("li",{},h("b",{text:x.q.q+" "}),h("span",{class:"muted",text:"→ "+x.q.choices[x.q.answer]}))))):null,
-    DECKS[deck].ordered?h("button",{class:"big primary",onclick:()=>go(mode==="handsfree"?"handsfree":"study",deck)},"Run it again"):moreButton(deck,mode),
+    DECKS[deck].ordered?h("button",{class:"big primary",onclick:()=>go(mode==="handsfree"?"handsfree":"study",deck)},"Run it again"):mode==="nemesis"?h("button",{class:"big primary",onclick:()=>go("nemesis",deck)},"Nemesis again"):moreButton(deck,mode),
     h("div",{class:"grid2"},DECKS[deck].ordered?null:h("button",{class:"big",onclick:()=>go("dash",deck)},"Dashboard"),h("button",{class:"big",onclick:()=>go("home",DECKS[deck].ordered?"cdl":deck)},"Home")),
     DECKS[deck].ordered?null:h("p",{class:"muted small",style:"text-align:center;margin:0",text:c.due+" due now in "+DECKS[deck].name}));
 }
@@ -869,7 +1033,9 @@ function viewDash(deck){
     h("div",{class:"ready"},gauge(rd.pct,rd.n),h("div",{style:"display:flex;flex-direction:column;gap:6px;min-width:0"},
       h("b",{style:"font-size:22px",text:verdict}),
       h("span",{class:"muted small",text:"Your last "+rd.n+" of "+READY_N+" answers in this deck, across "+rd.topics+" topics. Book the exam at 85% or better over 50 mixed questions."}))),
+    h("p",{class:"small",style:"margin:0",text:readyByText(deck)}),
     rd.n<READY_N||!rd.ready?h("button",{class:"big",onclick:()=>go("exam",deck)},"Take a 50-question exam sim"):null));
+  app.append(masteryMap(deck),h("div",{class:"grid2"},h("button",{class:"big",onclick:()=>go("nemesis",deck)},"Nemesis 10"),h("button",{class:"big",onclick:()=>go("recap",deck)},"Weekly recap")));
   const attempted=ts.filter(t=>t.a>=3).sort((a,b)=>a.pct-b.pct);const weak=attempted.slice(0,3);
   app.append(h("div",{class:"card"},h("h3",{text:"Weakest 3 topics"}),
     weak.length?h("div",{class:"weak3"},weak.map(t=>h("button",{class:"big",style:"flex-direction:row;justify-content:space-between;text-align:left",onclick:()=>{location.hash="drill-"+deck+"-"+encodeURIComponent(t.topic)}},h("span",{text:t.topic}),h("span",{style:"color:var(--bad)",text:t.pct+"% · drill"})))):
@@ -909,6 +1075,8 @@ function viewSettings(){
       h("button",{class:"big",onclick:()=>speak("Testing. Question one. A deck guard is required above thirty inches.")},"Test the voice")),
     h("div",{class:"card"},h("h3",{text:"Questions"}),chk("shuffle","Shuffle answer order","shuffle"),chk("confidence","Ask \"sure or guess\" before checking an answer","confidence"),
       h("p",{class:"muted small",style:"margin:0",text:"A right answer you guessed comes back tomorrow instead of moving ahead. Not used in hands-free or exam sim."})),
+    h("div",{class:"card"},h("h3",{text:"Exam target dates"}),h("p",{class:"muted small",style:"margin:0",text:"Used for your ready-by date. Set them to your real PSI dates once they're booked."}),
+      ...DECK_IDS.map(id=>h("label",{class:"row",for:"tg-"+id},h("span",{text:DECKS[id].name}),h("input",{type:"date",id:"tg-"+id,value:targetDate(id),onchange:e=>{st.target=st.target||{};st.target[id]=e.target.value;save()}})))),
     h("div",{class:"card"},h("h3",{text:"Exam sim"}),...DECK_IDS.map(id=>{const c=examCfg(id);return h("div",{style:"display:flex;flex-direction:column;gap:8px"},h("b",{text:DECKS[id].name}),
       num("en-"+id,"Questions",c.n||50,v=>st.examN[id]=v),num("em-"+id,"Minutes",c.min,v=>st.examMin[id]=v))})),
     h("div",{class:"card"},h("h3",{text:"Move progress"}),
