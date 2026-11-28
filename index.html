@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Free practice for the Michigan Real Estate Salesperson exam: 250 questions, course-order units, spaced review and a PSI-style exam sim.">
+<meta property="og:title" content="TM Realty Study">
+<meta property="og:description" content="Free practice for the Michigan Real Estate Salesperson exam: 250 questions, course-order units, spaced review and a PSI-style exam sim.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0E1114">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TM Realty Study">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>TM Realty Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: one-column phone app, a sticky top bar, thumb-reach buttons. Hi-vis jobsite palette, high contrast for sunlight. */
+:root{
+  --bg:#EEF0F2; --card:#FFFFFF; --ink:#0E1114; --muted:#454C55; --line:#BFC5CC;
+  --accent:#FFC21A; --accent-ink:#0E1114; --good:#0A7A3A; --good-bg:#DDF3E5; --bad:#B3261E; --bad-bg:#FBE1DE;
+  --builder:#FFC21A; --realestate:#3D7BFF; --cdl:#FF7A1A; --chip-ink:#0E1114;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --r:14px; --bar-bg:#0E1114; --bar-fg:#F5F6F4;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D0F12; --card:#181C21; --ink:#F5F6F4; --muted:#B4BBC4; --line:#38404A;
+  --good:#4BE08A; --good-bg:#12321F; --bad:#FF7468; --bad-bg:#3A1714; --realestate:#6E9BFF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D0F12; --card:#181C21; --ink:#F5F6F4; --muted:#B4BBC4; --line:#38404A;
+  --good:#4BE08A; --good-bg:#12321F; --bad:#FF7468; --bad-bg:#3A1714; --realestate:#6E9BFF; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.4;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bar-bg)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bar-bg);color:var(--bar-fg);border-bottom:4px solid var(--deck,var(--accent));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;
+  display:flex;align-items:center;gap:12px}
+.bar h1{font-family:var(--f-display);font-weight:700;font-size:24px;letter-spacing:.02em;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.bar button{background:transparent;border:2px solid var(--bar-fg);color:var(--bar-fg);border-radius:10px;padding:6px 12px;font-weight:700;min-height:44px}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px;display:flex;flex-direction:column;gap:16px}
+h2{font-family:var(--f-display);font-size:28px;line-height:1.1;margin:0;text-wrap:balance;text-transform:uppercase;letter-spacing:.01em}
+h3{font-family:var(--f-display);font-size:21px;margin:0;text-transform:uppercase;letter-spacing:.03em}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tab{border:3px solid var(--line);background:var(--card);border-radius:12px;padding:10px 6px;min-height:64px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.tab .n{font-size:13px;font-weight:400;color:var(--muted)}
+.tab[aria-pressed="true"]{border-color:var(--ink);background:var(--deck);color:var(--chip-ink)}
+.tab[aria-pressed="true"] .n{color:var(--chip-ink)}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:64px;border-radius:var(--r);border:3px solid var(--ink);
+  background:var(--card);font-weight:700;font-size:20px;padding:12px 16px;cursor:pointer;text-align:center}
+.big.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent-ink);font-size:24px;min-height:80px;font-family:var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.big:disabled{opacity:.45;cursor:default}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sub{font-weight:400;font-size:14px;color:var(--muted);display:block}
+.big .sub{color:inherit;opacity:.8}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--realestate);outline-offset:2px}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat b{display:block;font-family:var(--f-display);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700;border:2px solid currentColor}
+.pill.good{color:var(--good)} .pill.bad{color:var(--bad)}
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--deck,var(--accent))}
+.topic{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.qtext{font-size:23px;line-height:1.3;font-weight:700;margin:0}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;min-height:64px;padding:12px 14px;border-radius:var(--r);border:3px solid var(--line);background:var(--card);cursor:pointer;font-size:19px;line-height:1.3}
+.choice .k{flex:none;width:36px;height:36px;border-radius:9px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-size:22px;font-weight:700}
+.choice span:last-child{min-width:0;padding-top:4px}
+.choice.right{border-color:var(--good);background:var(--good-bg)}
+.choice.right .k{background:var(--good);color:var(--card)}
+.choice.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.choice.wrong .k{background:var(--bad);color:var(--card)}
+.choice.picked{border-color:var(--ink)}
+.choice:disabled{cursor:default;color:var(--ink)}
+.feedback{border-radius:var(--r);padding:14px;border:3px solid;display:flex;flex-direction:column;gap:8px}
+.feedback.ok{border-color:var(--good);background:var(--good-bg)}
+.feedback.no{border-color:var(--bad);background:var(--bad-bg)}
+.feedback .verdict{font-family:var(--f-display);font-size:26px;text-transform:uppercase;font-weight:700}
+.feedback.ok .verdict{color:var(--good)} .feedback.no .verdict{color:var(--bad)}
+.src{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.src a{color:inherit}
+.otj{display:inline-block;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:6px;margin-left:6px;vertical-align:middle}
+.reveal{border:3px dashed var(--line);border-radius:var(--r);padding:16px;font-size:21px;font-weight:700}
+/* dashboard */
+.ready{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.gauge{width:120px;height:120px}
+.gauge text{font-family:var(--f-display);font-weight:700;fill:var(--ink)}
+.bars{display:flex;flex-direction:column;gap:12px}
+.barrow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:16px}
+.barrow .track{grid-column:1/-1;height:14px;background:var(--line);border-radius:4px;overflow:hidden;position:relative}
+.barrow .track i{display:block;height:100%;background:var(--ink)}
+.barrow .track::after{content:"";position:absolute;left:85%;top:-2px;bottom:-2px;width:2px;background:var(--good)}
+.barrow.weak .track i{background:var(--bad)}
+.barrow .pct{font-variant-numeric:tabular-nums;font-weight:700}
+.weak3{display:flex;flex-direction:column;gap:8px}
+textarea{width:100%;min-height:160px;border:2px solid var(--line);border-radius:12px;padding:10px;font:15px/1.4 ui-monospace,Menlo,monospace;background:var(--card);color:var(--ink)}
+input[type=number],select{font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px;width:100%}
+label.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+label.row > span{flex:1}
+label.row input[type=number],label.row select{width:120px}
+.toggle{width:28px;height:28px}
+.note{font-size:15px;border-left:4px solid var(--accent);padding-left:10px}
+.msg{font-weight:700}
+.msg.ok{color:var(--good)} .msg.no{color:var(--bad)}
+.hf-status{font-family:var(--f-display);font-size:22px;text-transform:uppercase;text-align:center;letter-spacing:.04em}
+.letters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.letters .big{min-height:96px;font-size:40px;font-family:var(--f-display)}
+.timer{font-family:var(--f-display);font-size:24px;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--bad)}
+ul.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.sync{font-size:14px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion: no-preference){.progress i{transition:width .3s}}
+</style>
+<style>.tabs{display:none}</style>
+</head>
+<body>
+
+<header class="bar"><h1 id="title">TM Realty Study</h1><button id="backBtn" hidden>Home</button></header>
+<main class="wrap" id="app" aria-live="polite"></main>
+<footer class="site-foot">
+<p><strong>Independent study tool.</strong> Not affiliated with, endorsed by, or sponsored by PSI, the Michigan Department of Licensing and Regulatory Affairs (LARA), or the Michigan Secretary of State. Questions are written in our own words from public sources and may contain mistakes. Always check the current official handbook, code and statute.</p>
+<p>Your progress is saved in this browser on this device. Nothing is sent to a server.</p>
+</footer>
+<style>
+.site-foot{max-width:640px;margin:8px auto 0;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:13px;line-height:1.45}
+.site-foot p{margin:0 0 8px}
+</style>
+<script>
+if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+
+
+<script>
+"use strict";
+/* ===== Sample deck: 20 builder questions (stand-ins until the researched builder deck lands) ===== */
+const MRC="https://codes.iccsafe.org/codes/michigan";
+const MCL=s=>"https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-"+s;
+const MIOSHA="https://www.michigan.gov/leo/bureaus-agencies/miosha/standards";
+const SAMPLE_BUILDER={deck:"builder",version:1,sample:true,questions:[
+{id:"bld-sample-001",topic:"Michigan Residential Code",subtopic:"Decks & guards",type:"mc",q:"A deck needs a guard once its walking surface is more than how high above the grade below?",choices:["24 inches","30 inches","36 inches","48 inches"],answer:1,explain:"Guards are required where the surface is more than 30 in. above the floor or grade within 36 in. horizontally.",onTheJob:true,source:"Michigan Residential Code (IRC-based) R312.1.1 — "+MRC},
+{id:"bld-sample-002",topic:"Michigan Residential Code",subtopic:"Decks & guards",type:"mc",q:"Minimum height of a required guard on a deck?",choices:["32 inches","34 inches","36 inches","42 inches"],answer:2,explain:"Residential guards are at least 36 in. tall, measured from the walking surface. 42 in. is the commercial number.",onTheJob:true,source:"Michigan Residential Code R312.1.2 — "+MRC},
+{id:"bld-sample-003",topic:"Michigan Residential Code",subtopic:"Decks & guards",type:"mc",q:"Guard balusters must stop a sphere of what diameter from passing through?",choices:["3 inches","4 inches","4-3/8 inches","6 inches"],answer:1,explain:"The 4 in. sphere rule keeps a child's head from fitting. Stair-side guards may allow 4-3/8 in.; the stair triangle allows 6 in.",onTheJob:true,source:"Michigan Residential Code R312.1.3 — "+MRC},
+{id:"bld-sample-004",topic:"Michigan Residential Code",subtopic:"Stairs",type:"mc",q:"Maximum riser height on a residential stair in Michigan?",choices:["7 inches","7-1/2 inches","7-3/4 inches","8-1/4 inches"],answer:3,explain:"Michigan amends the IRC's 7-3/4 in. to 8-1/4 in. (R 408.30519). Risers in a flight can differ by no more than 3/8 in.",onTheJob:true,source:"Michigan Residential Code R311.7.5.1 — "+MRC},
+{id:"bld-sample-005",topic:"Michigan Residential Code",subtopic:"Stairs",type:"tf",q:"In Michigan, minimum residential stair tread depth is 9 inches.",choices:["True","False"],answer:0,explain:"True. Michigan amends the IRC's 10 in. minimum to 9 in. (R 408.30519).",onTheJob:true,source:"Michigan Residential Code R311.7.5.2 — "+MRC},
+{id:"bld-sample-006",topic:"Michigan Residential Code",subtopic:"Stairs",type:"recall",q:"Minimum headroom over a residential stair?",choices:["6 feet 8 inches"],answer:0,explain:"Measured plumb from the sloped line through the tread nosings to the ceiling or soffit above.",onTheJob:true,source:"Michigan Residential Code R311.7.2 — "+MRC},
+{id:"bld-sample-007",topic:"Michigan Residential Code",subtopic:"Stairs",type:"mc",q:"Handrail height range, measured up from the tread nosings?",choices:["30 to 34 inches","34 to 38 inches","36 to 42 inches","38 to 42 inches"],answer:1,explain:"Handrails sit 34 to 38 in. above the nosing line. Don't confuse this with the 36 in. guard minimum.",onTheJob:true,source:"Michigan Residential Code R311.7.8.1 — "+MRC},
+{id:"bld-sample-008",topic:"Michigan Residential Code",subtopic:"Decks & guards",type:"tf",q:"A deck ledger may be bolted through brick or stone veneer.",choices:["True","False"],answer:1,explain:"False. A ledger can't hang on veneer; it must bear on the structure, or the deck must be freestanding.",onTheJob:true,source:"Michigan Residential Code R507 (deck ledger connection) — "+MRC},
+{id:"bld-sample-009",topic:"Michigan Residential Code",subtopic:"Egress",type:"mc",q:"Minimum net clear opening for an emergency escape window above the grade floor?",choices:["4.0 sq ft","5.0 sq ft","5.7 sq ft","7.0 sq ft"],answer:2,explain:"5.7 sq ft, with at least 24 in. clear height and 20 in. clear width. A grade-floor opening may be 5.0 sq ft.",onTheJob:true,source:"Michigan Residential Code R310.2.1 — "+MRC},
+{id:"bld-sample-010",topic:"Michigan Residential Code",subtopic:"Egress",type:"recall",q:"Maximum sill height of an emergency escape opening, above the floor?",choices:["44 inches"],answer:0,explain:"Measured from the floor to the bottom of the clear opening.",onTheJob:true,source:"Michigan Residential Code R310.2.2 — "+MRC},
+{id:"bld-sample-011",topic:"Michigan Residential Code",subtopic:"Fire separation",type:"mc",q:"Which door meets code between an attached garage and the house?",choices:["1-3/8 in. solid wood","1-3/8 in. hollow-core wood","Any exterior-grade door","Full-glass door"],answer:0,explain:"Allowed: solid wood or solid/honeycomb-core steel at least 1-3/8 in. thick, or a 20-minute fire-rated door.",onTheJob:true,source:"Michigan Residential Code R302.5.1 — "+MRC},
+{id:"bld-sample-012",topic:"Michigan Residential Code",subtopic:"Smoke alarms",type:"mc",q:"Where are smoke alarms required in a new house?",choices:["Hallways only","Each story only","Each bedroom, outside each sleeping area, and each story","Kitchen and each bedroom"],answer:2,explain:"Inside every sleeping room, outside each separate sleeping area near the bedrooms, and on each story including basements.",onTheJob:true,source:"Michigan Residential Code R314.3 — "+MRC},
+{id:"bld-sample-013",topic:"Builder Licensing Law",subtopic:"Unlicensed work",type:"tf",q:"A builder who wasn't licensed when doing the work can't sue the owner to collect payment for it.",choices:["True","False"],answer:0,explain:"True. A person must hold the license to bring or maintain an action to collect compensation for residential builder work.",onTheJob:false,source:"MCL 339.2412 (Occupational Code Art. 24) — "+MCL("339-2412")},
+{id:"bld-sample-014",topic:"Builder Licensing Law",subtopic:"Prelicensure",type:"mc",q:"How many hours of prelicensure education does a new Michigan residential builder applicant need?",choices:["20 hours","40 hours","60 hours","90 hours"],answer:2,explain:"A 60-hour approved prelicensure course is required before the exam.",onTheJob:false,source:"MCL 339.2404b — "+MCL("339-2404b")},
+{id:"bld-sample-015",topic:"Construction Lien Act",subtopic:"Notice of furnishing",type:"mc",q:"A sub or supplier protects lien rights by serving a notice of furnishing within how many days of first furnishing?",choices:["10 days","20 days","30 days","90 days"],answer:1,explain:"20 days after first furnishing labor or material, served on the owner and the general contractor.",onTheJob:true,source:"Construction Lien Act, MCL 570.1109 — "+MCL("570-1109")},
+{id:"bld-sample-016",topic:"Construction Lien Act",subtopic:"Claim of lien",type:"recall",q:"Deadline to record a claim of construction lien?",choices:["90 days after the last day of furnishing"],answer:0,explain:"The claim is recorded with the county register of deeds within 90 days after the last labor or material was furnished.",onTheJob:true,source:"Construction Lien Act, MCL 570.1111 — "+MCL("570-1111")},
+{id:"bld-sample-017",topic:"MIOSHA Construction Safety",subtopic:"Fall protection",type:"mc",q:"MIOSHA construction fall protection is required at what height above a lower level?",choices:["4 feet","6 feet","10 feet","15 feet"],answer:1,explain:"Six feet is the trigger for guardrails, safety nets or personal fall arrest in construction work.",onTheJob:true,source:"MIOSHA Construction Safety Standard Part 45, Fall Protection — "+MIOSHA},
+{id:"bld-sample-018",topic:"MIOSHA Construction Safety",subtopic:"Trenching",type:"mc",q:"A trench needs a protective system (sloping, shoring or a box) at what depth, unless it's in stable rock?",choices:["3 feet","4 feet","5 feet","8 feet"],answer:2,explain:"5 feet or deeper. Shallower trenches still need protection if a competent person sees signs of cave-in.",onTheJob:true,source:"MIOSHA Construction Safety Standard Part 9, Excavation, Trenching and Shoring — "+MIOSHA},
+{id:"bld-sample-019",topic:"MIOSHA Construction Safety",subtopic:"Trenching",type:"tf",q:"In a trench 4 feet or deeper, a ladder or other way out must be within 25 feet of lateral travel.",choices:["True","False"],answer:0,explain:"True. Workers should never be more than 25 ft from a ladder, stairway or ramp.",onTheJob:true,source:"MIOSHA Part 9; OSHA 29 CFR 1926.651(c)(2) — https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.651"},
+{id:"bld-sample-020",topic:"Business & Estimating",subtopic:"Markup vs margin",type:"mc",q:"Job cost is $40,000. You want a 20% gross margin. What do you charge?",choices:["$44,000","$48,000","$50,000","$52,000"],answer:2,explain:"Price = cost / (1 - margin) = 40,000 / 0.80 = $50,000. Adding 20% markup ($48,000) only nets a 16.7% margin.",onTheJob:true,source:"LARA 60-hour prelicensure area: business management, estimating and job costing — https://www.michigan.gov/lara"}
+]};
+
+const DECKS={builder:{name:"Builder",exam:"Residential Builder"},realestate:{name:"Real Estate",exam:"RE Salesperson"},cdl:{name:"CDL",exam:"Class A CDL"},pretrip:{name:"Pre-trip",exam:"CDL pre-trip",ordered:true}};
+const DECK_IDS=["realestate"]; // main decks with tabs, readiness and exams
+const ALL_IDS=["realestate"];
+const INTERVALS=[10*60e3, 1*864e5, 3*864e5, 7*864e5, 21*864e5, 45*864e5]; // box 0 = missed (10 min), then 1, 3, 7, 21 days, then 45
+const READY_N=50, READY_PCT=85, LOG_CAP=300;
+
+/* ===== Storage ===== */
+const LS_KEY="lq.v1";
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function freshState(){return{v:1,srs:{},log:{},exams:{},imported:{},units:{},settings:{rate:1,autoNext:true,shuffle:true,examN:{},examMin:{}},updated:0}}
+let S=(()=>{try{const s=JSON.parse(lsGet(LS_KEY)||"null");if(s&&s.v===1){const f=freshState();return Object.assign(f,s,{settings:Object.assign(f.settings,s.settings||{})})}}catch(e){}return freshState()})();
+let dirty=false,saveTimer=null;
+function save(){S.updated=Date.now();lsSet(LS_KEY,JSON.stringify(S));dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(sync,15000)}
+
+/* ===== Account backup (claude.ai db, per-person private) ===== */
+let dbRef=null,syncState="local",lastSync=0,syncing=false;
+async function initSync(){
+  try{
+    if(!window.claude||!window.claude.use)return;
+    const [user,db]=await Promise.all([window.claude.use("user"),window.claude.use("db")]);
+    if(!user||!db)return;
+    const id=await user.id(); if(!id)return;
+    dbRef=db.doc("data/users/"+id+"/state");
+    await sync(true);
+  }catch(e){syncState="local";paintSync()}
+}
+function mergeInto(a,b){ // merge remote b into local a
+  for(const [q,r] of Object.entries(b.srs||{})){const l=a.srs[q];if(!l||(r.t||0)>(l.t||0))a.srs[q]=r}
+  for(const [d,arr] of Object.entries(b.log||{})){const seen=new Set((a.log[d]||[]).map(x=>x[0]+"@"+x[2]));const m=(a.log[d]||[]).slice();for(const x of arr)if(!seen.has(x[0]+"@"+x[2]))m.push(x);m.sort((x,y)=>x[2]-y[2]);a.log[d]=m.slice(-LOG_CAP)}
+  for(const [d,arr] of Object.entries(b.exams||{})){const seen=new Set((a.exams[d]||[]).map(x=>x.t));a.exams[d]=(a.exams[d]||[]).concat(arr.filter(x=>!seen.has(x.t))).sort((x,y)=>x.t-y.t).slice(-30)}
+  a.units=a.units||{};for(const [u,r] of Object.entries(b.units||{})){const l=a.units[u];if(!l||(r.last||0)>(l.last||0))a.units[u]=r}
+  for(const [d,dk] of Object.entries(b.imported||{})){const l=a.imported[d];if(!l||(dk.importedAt||0)>(l.importedAt||0))a.imported[d]=dk}
+  if((b.updated||0)>(a.updated||0))a.settings=Object.assign(a.settings,b.settings||{});
+  a.updated=Math.max(a.updated||0,b.updated||0);
+}
+function timeout(p,ms){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),ms))])}
+async function sync(initial){
+  if(!dbRef||syncing)return; syncing=true;
+  try{
+    const snap=await timeout(dbRef.get(),10000);
+    const before=JSON.stringify(S);
+    if(snap.exists){mergeInto(S,snap.data());lsSet(LS_KEY,JSON.stringify(S))}
+    const body=JSON.parse(JSON.stringify(S));
+    let out=body; if(JSON.stringify(out).length>240000){out=Object.assign({},body,{imported:{}})} // decks too big: keep progress only
+    if(!snap.exists||dirty||JSON.stringify(snap.data())!==JSON.stringify(out)){await dbRef.set(out)}
+    dirty=false;syncState="synced";lastSync=Date.now();
+    if(initial&&before!==JSON.stringify(S)&&!sess&&["home","dash"].includes(current.mode))route();
+  }catch(e){syncState=dbRef?"offline":"local"}
+  syncing=false;paintSync();
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&dirty)sync()});
+function syncText(){
+  if(syncState==="synced")return"Progress backed up to your Claude account, so it follows you between Safari, the home-screen icon and your computer.";
+  if(syncState==="offline")return"Saved on this device. It will back up to your account when you're back online.";
+  return"Saved on this device only. Use Settings › Move progress to copy it to another browser.";
+}
+function paintSync(){const el=document.getElementById("syncNote");if(el)el.textContent=syncText()}
+
+/* ===== Decks ===== */
+let LOADED={}; // deckId -> {questions:[...], source:"file"|"import"|"sample", exam?}
+function cacheGet(id){try{return JSON.parse(lsGet("lq.deck."+id)||"null")}catch(e){return null}}
+function buildDecks(files){
+  LOADED={};
+  for(const id of ALL_IDS){
+    const byId=new Map(); let exam=null, exams=null, src=[];
+    const f=files[id]||cacheGet(id);
+    const imp=S.imported[id];
+    const hasFull=(f&&f.questions&&f.questions.length>=50)||(imp&&imp.questions.length>=50);
+    if(id==="builder"&&!hasFull){for(const q of SAMPLE_BUILDER.questions)byId.set(q.id,q);src.push("20 sample questions")}
+    if(f&&f.questions){for(const q of f.questions){const n=normQ(q).q;if(n)byId.set(n.id,n)}exam=f.exam||exam;exams=Array.isArray(f.exams)?f.exams:exams;src.push(f.questions.length+" from the published deck")}
+    if(imp){for(const q of imp.questions)byId.set(q.id,q);exam=imp.exam||exam;src.push(imp.questions.length+" you loaded")}
+    LOADED[id]={questions:[...byId.values()],exam,exams,src};
+  }
+}
+async function fetchDeckFiles(){
+  const out={};
+  await Promise.all(ALL_IDS.map(async id=>{
+    try{const r=await timeout(fetch("decks/"+id+".json",{cache:"no-cache"}),8000);if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.questions)){out[id]=j;lsSet("lq.deck."+id,JSON.stringify(j))}}catch(e){}
+  }));
+  return out;
+}
+function normQ(q){
+  if(!q||typeof q!=="object")return{err:"not an object"};
+  if(!q.id||typeof q.id!=="string")return{err:"missing id"};
+  if(!q.q||typeof q.q!=="string")return{err:q.id+": missing question text"};
+  const type=(q.type||"mc").toLowerCase(); let choices=Array.isArray(q.choices)?q.choices.map(String):[]; let answer=q.answer;
+  if(type==="tf"){if(choices.length!==2)choices=["True","False"];if(answer===true)answer=0;if(answer===false)answer=1;if(typeof answer==="string")answer=/^t/i.test(answer)?0:1}
+  if(type==="recall"){if(typeof answer==="string"){choices=[answer];answer=0}if(!choices.length)return{err:q.id+": recall needs an answer"};if(typeof answer!=="number")answer=0}
+  if(type==="mc"&&choices.length<2)return{err:q.id+": needs 2+ choices"};
+  if(typeof answer!=="number"||answer<0||answer>=choices.length)return{err:q.id+": answer index out of range"};
+  if(!["mc","tf","recall"].includes(type))return{err:q.id+": unknown type "+type};
+  return{q:{id:q.id,topic:String(q.topic||"General"),subtopic:q.subtopic?String(q.subtopic):"",type,q:q.q,choices,answer,explain:q.explain?String(q.explain):"",onTheJob:!!q.onTheJob,source:q.source?String(q.source):"",unit:q.unit?String(q.unit):"",unitOrder:Number.isFinite(+q.unitOrder)&&q.unitOrder!==""&&q.unitOrder!=null?+q.unitOrder:null}};
+}
+function importDeck(text){
+  let j; try{j=JSON.parse(text)}catch(e){return{ok:false,msg:"That isn't valid JSON. Check that you copied the whole deck, from the first { to the last }."}}
+  if(Array.isArray(j))j={deck:null,questions:j};
+  const deck=String(j.deck||"").toLowerCase();
+  if(!ALL_IDS.includes(deck))return{ok:false,msg:'The deck needs "deck": "builder", "realestate", "cdl" or "pretrip".'};
+  if(!Array.isArray(j.questions)||!j.questions.length)return{ok:false,msg:"No questions found in the deck."};
+  const good=[],bad=[];const seen=new Set();
+  for(const q of j.questions){const r=normQ(q);if(r.q&&!seen.has(r.q.id)){seen.add(r.q.id);good.push(r.q)}else bad.push(r.err||(q&&q.id)+": duplicate id")}
+  if(!good.length)return{ok:false,msg:"None of the questions could be read. First problem: "+bad[0]};
+  const exam=j.exam&&typeof j.exam==="object"?{questions:+j.exam.questions||undefined,minutes:+j.exam.minutes||undefined}:null;
+  S.imported[deck]={questions:good,exam,version:j.version||1,importedAt:Date.now()};save();
+  buildDecks({}); fetchDeckFiles().then(f=>buildDecks(f));
+  return{ok:true,deck,msg:"Loaded "+good.length+" "+DECKS[deck].name+" questions."+(bad.length?" Skipped "+bad.length+" ("+bad.slice(0,3).join("; ")+(bad.length>3?"; …":"")+").":"")};
+}
+
+/* ===== Spaced repetition ===== */
+const now=()=>Date.now();
+function rec(id){return S.srs[id]}
+function isDue(q,t){const r=rec(q.id);return r&&r.d<=t}
+function isNew(q){return!rec(q.id)}
+function grade(q,ok,deck){
+  const t=now();const r=S.srs[q.id]||{b:-1,d:0,c:0,w:0,t:0};
+  if(ok){r.b=Math.min(r.b<0?1:r.b+1,INTERVALS.length-1);r.c++}else{r.b=0;r.w++}
+  r.d=t+INTERVALS[Math.max(r.b,0)];r.t=t;S.srs[q.id]=r;
+  (S.log[deck]=S.log[deck]||[]).push([q.id,ok?1:0,t]);if(S.log[deck].length>LOG_CAP)S.log[deck].splice(0,S.log[deck].length-LOG_CAP);
+  save();
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function interleave(qs){ // spread topics so new cards aren't all one topic
+  const by={};for(const q of shuffle(qs))(by[q.topic]=by[q.topic]||[]).push(q);
+  const lists=shuffle(Object.values(by));const out=[];let k=0;while(out.length<qs.length){const l=lists[k%lists.length];if(l.length)out.push(l.shift());k++}
+  return out;
+}
+function pickQueue(deck,n,opts={}){
+  if(DECKS[deck].ordered)return LOADED[deck].questions.slice();
+  let qs=LOADED[deck].questions; if(opts.topic)qs=qs.filter(q=>q.topic===opts.topic);
+  if(opts.startedUnits){const ids=startedUnitQids(deck);if(ids.size){const pool=qs.filter(q=>ids.has(q.id));if(pool.length>=n)qs=pool}}
+  const t=now();
+  const due=qs.filter(q=>isDue(q,t)).sort((a,b)=>rec(a.id).d-rec(b.id).d);
+  const fresh=interleave(qs.filter(isNew));
+  let out=due.concat(fresh);
+  if(out.length<n){const rest=qs.filter(q=>!isNew(q)&&!isDue(q,t)).sort((a,b)=>rec(a.id).d-rec(b.id).d);out=out.concat(rest)}
+  return out.slice(0,n);
+}
+function counts(deck){const t=now();const qs=LOADED[deck].questions;let due=0,nw=0,learned=0;for(const q of qs){const r=rec(q.id);if(!r)nw++;else{if(r.d<=t)due++;if(r.b>=2)learned++}}return{total:qs.length,due,nw,learned}}
+function nextDueIn(deck){const t=now();let m=Infinity;for(const q of LOADED[deck].questions){const r=rec(q.id);if(r&&r.d>t)m=Math.min(m,r.d)}return m===Infinity?null:m-t}
+function fmtDur(ms){if(ms<36e5)return Math.max(1,Math.round(ms/6e4))+" min";if(ms<864e5)return Math.round(ms/36e5)+" hr";return Math.round(ms/864e5)+" days"}
+
+/* ===== Units (course order) ===== */
+const UNIT_GAPS=[3*864e5,7*864e5,14*864e5]; // full unit comes back in 3 days, then 7, then 14 after strong runs
+const unitCache={};
+function unitsFor(deck){
+  const L=LOADED[deck];if(unitCache[deck]&&unitCache[deck].src===L)return unitCache[deck].list;
+  const groups=new Map();let firstSeen=0;const hasUnits=L.questions.some(q=>q.unit);
+  for(const q of L.questions){const name=hasUnits?(q.unit||"Other"):q.topic;let g=groups.get(name);
+    if(!g){g={name,order:hasUnits&&q.unitOrder!=null?q.unitOrder:1e6+firstSeen,seen:firstSeen++,qs:[]};groups.set(name,g)}
+    if(hasUnits&&q.unitOrder!=null&&g.order>=1e6)g.order=q.unitOrder;g.qs.push(q)}
+  const list=[];[...groups.values()].sort((a,b)=>a.order-b.order||a.seen-b.seen).forEach((g,gi)=>{
+    const n=g.qs.length,k=n<=20?1:Math.ceil(n/20),size=Math.ceil(n/k);
+    for(let p=0;p<k;p++){const qs=g.qs.slice(p*size,(p+1)*size);if(!qs.length)continue;
+      list.push({id:deck+"|"+g.name+"|"+(p+1),idx:list.length,num:gi+1,name:g.name,part:k>1?(p+1)+" of "+k:"",qs,fromTopics:!hasUnits})}
+  });
+  unitCache[deck]={src:L,list};return list;
+}
+function unitRec(u){return(S.units||{})[u.id]}
+function startedUnitQids(deck){const ids=new Set();for(const u of unitsFor(deck))if(unitRec(u))for(const q of u.qs)ids.add(q.id);return ids}
+function unitLabel(u){return u.num+". "+u.name+(u.part?" (part "+u.part+")":"")}
+function unitStatus(u){const r=unitRec(u);if(!r)return{key:"new",text:"Not started"};
+  if(r.due&&r.due<=now())return{key:"due",text:"Retake due · last "+r.score+"%"};
+  if(!r.score&&r.score!==0)return{key:"started",text:"In progress"};
+  return{key:"done",text:r.score+"% · back in "+fmtDur(r.due-now())}}
+function nextUnit(deck){const us=unitsFor(deck);return us.find(u=>unitStatus(u).key==="due")||us.find(u=>!unitRec(u))||null}
+function finishUnitRun(u,score){
+  S.units=S.units||{};const r=S.units[u.id]||{runs:0};const t=now();
+  const step=score>=90?Math.min((r.step||0)+1,UNIT_GAPS.length-1):0;
+  Object.assign(r,{runs:(r.runs||0)+1,score,last:t,step,due:t+UNIT_GAPS[step]});
+  S.units[u.id]=r;save();
+}
+
+function viewUnits(deck){
+  if(DECKS[deck].ordered)deck="cdl";
+  title("Units · "+DECKS[deck].name);app.append(deckTabs(deck,id=>go("units",id)));
+  const us=unitsFor(deck);if(!us.length){app.append(h("p",{class:"muted",text:"No "+DECKS[deck].name+" questions loaded yet."}));return}
+  const nx=nextUnit(deck);
+  app.append(h("p",{class:"muted small",style:"margin:0",text:us[0].fromTopics?"Grouped by topic for now. Course-order modules arrive with the next deck update.":"In course order. Take a unit right after you hear that module. Each unit comes back in a few days for a full retake."}));
+  if(nx)app.append(h("button",{class:"big primary",onclick:()=>go("unit",deck+"-"+nx.idx)},unitStatus(nx).key==="due"?"Retake":"Next unit",h("span",{class:"sub",text:unitLabel(nx)+" · "+nx.qs.length+" Qs"})));
+  const box=h("div",{class:"card",style:"gap:8px"});
+  for(const u of us){const st=unitStatus(u);
+    box.append(h("button",{class:"big",style:"flex-direction:row;justify-content:space-between;text-align:left;min-height:60px;font-size:17px;"+(st.key==="due"?"border-color:var(--bad)":st.key==="new"?"border-color:var(--line)":""),onclick:()=>go("unit",deck+"-"+u.idx)},
+      h("span",{style:"min-width:0"},unitLabel(u),h("span",{class:"sub",text:u.qs.length+" questions"})),
+      h("span",{class:"small",style:"flex:none;text-align:right;max-width:45%;"+(st.key==="due"?"color:var(--bad)":st.key==="done"?"color:var(--good)":"color:var(--muted)"),text:st.text})))}
+  app.append(box);
+}
+function runUnit(deck,idx,retestQs){
+  const u=unitsFor(deck)[idx];if(!u)return viewUnits(deck);
+  S.units=S.units||{};if(!S.units[u.id]){S.units[u.id]={runs:0,started:now(),last:0};save()}
+  sess={mode:"unit",deck,unit:u,retest:!!retestQs,queue:retestQs||u.qs.slice(),i:0,results:[],opts:{},started:now()};
+  title((retestQs?"Retest · ":"Unit · ")+u.name);
+  app.replaceChildren();showQ();
+}
+function unitSummary(){
+  const s=sess,r=s.results,right=r.filter(x=>x.ok).length,score=Math.round(100*right/Math.max(1,r.length));const missed=r.filter(x=>!x.ok);
+  const u=s.unit,deck=s.deck;
+  if(!s.retest)finishUnitRun(u,score);
+  endSession();app.replaceChildren();window.scrollTo(0,0);
+  const rec2=unitRec(u);const nx=nextUnit(deck);
+  app.append(h("div",{class:"card",style:"text-align:center"},h("div",{class:"topic",text:(s.retest?"Retest · ":"")+unitLabel(u)}),h("h2",{text:score+"%"}),h("p",{style:"margin:0",text:right+" of "+r.length+" right"}),
+      !s.retest&&rec2?h("p",{class:"muted small",style:"margin:0",text:"The full unit comes back in "+fmtDur(rec2.due-now())+". Misses come back in 10 minutes, then 1, 3, 7 and 21 days."}):null),
+    missed.length?h("button",{class:"big primary",onclick:()=>runUnit(deck,u.idx,shuffle(missed.map(x=>x.q)))},"Retest my "+missed.length+" miss"+(missed.length>1?"es":"")+" now"):null,
+    missed.length?h("div",{class:"card"},h("h3",{text:"Missed"}),h("ul",{class:"clean"},missed.map(x=>h("li",{},h("b",{text:x.q.q+" "}),h("span",{class:"muted",text:"→ "+x.q.choices[x.q.answer]}))))):null,
+    !missed.length&&nx&&nx.id!==u.id?h("button",{class:"big primary",onclick:()=>go("unit",deck+"-"+nx.idx)},"Next unit",h("span",{class:"sub",text:unitLabel(nx)})):null,
+    h("div",{class:"grid2"},h("button",{class:"big",onclick:()=>go("units",deck)},"All units"),h("button",{class:"big",onclick:()=>go("home",deck)},"Home")));
+}
+
+/* ===== Stats ===== */
+function topicStats(deck){
+  const qs=LOADED[deck].questions;const m={};
+  for(const q of qs){const s=m[q.topic]=m[q.topic]||{topic:q.topic,c:0,w:0,n:0};s.n++;const r=rec(q.id);if(r){s.c+=r.c;s.w+=r.w}}
+  return Object.values(m).map(s=>Object.assign(s,{a:s.c+s.w,pct:s.c+s.w?Math.round(100*s.c/(s.c+s.w)):null}));
+}
+function readiness(deck){
+  const ids=new Set(LOADED[deck].questions.map(q=>q.id));const topicOf={};for(const q of LOADED[deck].questions)topicOf[q.id]=q.topic;
+  const log=(S.log[deck]||[]).filter(x=>ids.has(x[0])).slice(-READY_N);
+  const n=log.length,c=log.reduce((s,x)=>s+x[1],0);const topics=new Set(log.map(x=>topicOf[x[0]]));
+  const deckTopics=new Set(Object.values(topicOf)).size;const needTopics=Math.min(4,deckTopics);
+  const pct=n?Math.round(100*c/n):0;
+  return{n,pct,topics:topics.size,needTopics,ready:n>=READY_N&&pct>=READY_PCT&&topics.size>=needTopics};
+}
+
+/* ===== Speech ===== */
+let ttsCap=null; // Claude voice fallback when the browser has no speechSynthesis
+const hasSS=()=>"speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined";
+let speakToken=0;
+function speak(text){
+  const my=++speakToken;
+  return new Promise(res=>{
+    if(hasSS()){
+      try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=S.settings.rate||1;u.lang="en-US";
+        let done=false;const fin=()=>{if(!done){done=true;res(my===speakToken)}};u.onend=fin;u.onerror=fin;
+        setTimeout(fin,Math.max(4000,text.length*120/(S.settings.rate||1)));speechSynthesis.speak(u)}catch(e){res(false)}
+    }else if(ttsCap){ttsCap.speak(text.slice(0,2000),{rate:Math.min(1.5,Math.max(.7,S.settings.rate||1))}).then(()=>res(my===speakToken),()=>res(false))}
+    else res(false);
+  });
+}
+function stopSpeech(){speakToken++;try{if(hasSS())speechSynthesis.cancel()}catch(e){}try{ttsCap&&ttsCap.stop()}catch(e){}}
+let wakeLock=null;async function keepAwake(on){try{if(on&&navigator.wakeLock&&!wakeLock)wakeLock=await navigator.wakeLock.request("screen");if(!on&&wakeLock){wakeLock.release();wakeLock=null}}catch(e){}}
+
+/* ===== DOM helpers ===== */
+function h(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const[k,v]of Object.entries(attrs)){if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(k==="style")e.style.cssText=v;else e.setAttribute(k,v===true?"":v)}for(const k of kids.flat()){if(k==null||k===false)continue;e.append(k instanceof Node?k:document.createTextNode(String(k)))}return e}
+const app=document.getElementById("app");
+{const ap=app.append.bind(app);app.append=(...k)=>ap(...k.flat().filter(x=>x!=null&&x!==false));}
+function setDeckColor(deck){document.documentElement.style.setProperty("--deck","var(--"+deck+")")}
+function srcNode(s){
+  if(!s)return null;const m=s.match(/https:\/\/\S+/);const d=h("div",{class:"src"},"Source: ");
+  if(m){d.append(s.slice(0,m.index).replace(/\s*[—-]\s*$/,"")+" ");d.append(h("a",{href:m[0],target:"_blank",rel:"noopener"},"link"))}else d.append(s);
+  return d;
+}
+const LETTERS="ABCDEFGH";
+
+/* ===== Routing (hash names; ?mode=&deck= also honored where the link keeps it) ===== */
+function autoDeck(){return "realestate";
+  const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"numeric",day:"numeric"}).formatToParts(new Date());
+  const m=+parts.find(p=>p.type==="month").value,d=+parts.find(p=>p.type==="day").value,md=m*100+d;
+  if(md>=1215||md<110)return"realestate"; // Dec 15 - Jan 9
+  if(md<1101)return"cdl";                  // Jan 10 - Oct 31
+  return"builder";                         // Nov 1 - Dec 14
+}
+function resolveDeck(d){d=(d||"").toLowerCase();return ALL_IDS.includes(d)?d:"realestate"}
+const MODES=["units","unit","home","quick5","study","handsfree","exam","dash","decks","settings","drill"];
+function parseRoute(){
+  const hash=location.hash.replace(/^#/,"");
+  if(hash){const [mode,deck,...rest]=hash.split("-");if(MODES.includes(mode))return{mode,deck:resolveDeck(deck),extra:rest.join("-")}}
+  const p=new URLSearchParams(location.search);const mode=(p.get("mode")||"").toLowerCase();
+  if(MODES.includes(mode))return{mode,deck:resolveDeck(p.get("deck")),fromQuery:true};
+  if(p.get("deck"))return{mode:"home",deck:resolveDeck(p.get("deck"))};
+  return{mode:"home",deck:resolveDeck(S.settings.deck||"auto")};
+}
+let consumedQuery=false;
+function go(mode,deck){const name=mode==="home"&&!deck?"home":mode+(deck?"-"+deck:"");if(location.hash==="#"+name)route();else location.hash=name}
+window.addEventListener("hashchange",route);
+document.getElementById("backBtn").addEventListener("click",()=>{endSession();go("home",current.deck)});
+let current={mode:"home",deck:"realestate"};
+function route(){
+  let r=parseRoute();
+  if(r.fromQuery){if(consumedQuery)r={mode:"home",deck:r.deck};consumedQuery=true}
+  endSession(true);
+  current=r;if(DECK_IDS.includes(r.deck)&&S.settings.deck!==r.deck){S.settings.deck=r.deck;lsSet(LS_KEY,JSON.stringify(S))}
+  setDeckColor(r.deck);
+  document.getElementById("backBtn").hidden=r.mode==="home";
+  app.replaceChildren();window.scrollTo(0,0);
+  ({home:viewHome,quick5:()=>startSession("quick5",r.deck),study:()=>startSession("study",r.deck),drill:()=>startSession("study",r.deck,{topic:decodeURIComponent(r.extra||"")}),
+    handsfree:()=>startSession("handsfree",r.deck),units:()=>viewUnits(r.deck),unit:()=>runUnit(r.deck,+r.extra||0),exam:()=>viewExamIntro(r.deck),dash:()=>viewDash(r.deck),decks:viewDecks,settings:viewSettings}[r.mode]||viewHome)();
+}
+function title(t){document.getElementById("title").textContent=t}
+
+/* ===== Home ===== */
+function deckTabs(active,onPick){
+  return h("div",{class:"tabs",role:"group","aria-label":"Deck"},DECK_IDS.map(id=>{const c=counts(id);
+    return h("button",{class:"tab","aria-pressed":String(id===active),style:"--deck:var(--"+id+")",onclick:()=>onPick(id)},DECKS[id].name,h("span",{class:"n",text:c.total?c.due+" due · "+c.total+" Qs":"No deck yet"}))}));
+}
+function viewHome(){
+  const deck=DECKS[current.deck].ordered?"cdl":current.deck;title("TM Realty Study");
+  const c=counts(deck),rd=readiness(deck);const empty=!c.total;
+  const nd=nextDueIn(deck);
+  app.append(...[
+    deckTabs(deck,id=>go("home",id)),
+    empty?h("div",{class:"card"},h("h3",{text:DECKS[deck].name+" deck not loaded yet"}),h("p",{class:"muted",text:"The researched "+DECKS[deck].exam+" questions will appear here when they're ready. You can also paste a deck in Decks."}),h("button",{class:"big",onclick:()=>go("decks")},"Load a deck")):
+    [h("button",{class:"big primary",onclick:()=>go("quick5",deck)},"Quick 5",h("span",{class:"sub",text:"5 questions · about 60 seconds"})),
+     (()=>{const nx=nextUnit(deck);return nx?h("button",{class:"big",style:"flex-direction:row;justify-content:space-between;text-align:left",onclick:()=>go("unit",deck+"-"+nx.idx)},
+       h("span",{style:"min-width:0"},unitStatus(nx).key==="due"?"Retake unit":"Next unit",h("span",{class:"sub",text:unitLabel(nx)})),h("span",{class:"small muted",style:"flex:none",text:nx.qs.length+" Qs ›"})):null})(),
+     h("div",{class:"stat-row card"},
+       h("div",{class:"stat"},h("b",{text:c.due}),h("span",{text:"due now"})),
+       h("div",{class:"stat"},h("b",{text:c.nw}),h("span",{text:"new"})),
+       h("div",{class:"stat"},h("b",{text:rd.n?rd.pct+"%":"—"}),h("span",{text:"readiness"}))),
+     !c.due&&!c.nw&&nd?h("p",{class:"muted small",style:"margin:0;text-align:center",text:"Nothing due. Next review in "+fmtDur(nd)+"."}):null,
+     h("div",{class:"grid2"},
+       h("button",{class:"big",onclick:()=>go("handsfree",deck)},"Hands-free",h("span",{class:"sub",text:"Reads aloud"})),
+       h("button",{class:"big",onclick:()=>go("units",deck)},"Units",h("span",{class:"sub",text:"Course order"})),
+       h("button",{class:"big",onclick:()=>go("exam",deck)},"Exam sim",h("span",{class:"sub",text:"Practice test"})),
+       h("button",{class:"big",onclick:()=>go("dash",deck)},"Dashboard",h("span",{class:"sub",text:"Weak spots"}))),
+     deck==="cdl"&&LOADED.pretrip.questions.length?h("div",{class:"card"},h("h3",{text:"Pre-trip inspection drill"}),h("p",{class:"muted small",style:"margin:0",text:LOADED.pretrip.questions.length+" steps in Michigan CDL Manual order. Say each one out loud, then check. Doesn't count toward CDL readiness."}),
+       h("div",{class:"grid2"},h("button",{class:"big",onclick:()=>go("study","pretrip")},"On screen"),h("button",{class:"big",onclick:()=>go("handsfree","pretrip")},"Hands-free"))):null,
+     LOADED[deck].src.length?h("p",{class:"muted small",style:"margin:0",text:DECKS[deck].name+" deck: "+LOADED[deck].src.join(" + ")+"."}):null],
+    h("div",{class:"grid2"},h("button",{class:"big",onclick:()=>go("decks")},"Decks"),h("button",{class:"big",onclick:()=>go("settings")},"Settings")),
+    h("p",{class:"sync",id:"syncNote",text:syncText()})
+  ].flat().filter(Boolean));
+}
+
+/* ===== Sessions ===== */
+let sess=null;
+function endSession(silent,keepSpeech){if(!keepSpeech)stopSpeech();keepAwake(false);if(sess&&sess.timer)clearInterval(sess.timer);if(sess&&sess.after)clearTimeout(sess.after);sess=null;if(dirty&&!silent)sync()}
+function prepChoices(q){
+  const idx=q.choices.map((_,i)=>i);
+  if(q.type==="mc"&&S.settings.shuffle&&!q.choices.some(c=>/(all|none|both) of the|above|below/i.test(c)))return shuffle(idx);
+  return idx;
+}
+function startSession(mode,deck,opts={}){
+  const L=LOADED[deck];
+  if(!L.questions.length){viewHome();return}
+  const n=DECKS[deck].ordered?LOADED[deck].questions.length:mode==="quick5"?5:mode==="handsfree"?10:20;
+  const queue=pickQueue(deck,n,Object.assign({startedUnits:mode==="quick5"||mode==="handsfree"},opts));
+  sess={mode,deck,queue,i:0,results:[],opts,started:now()};
+  title({quick5:"Quick 5",study:opts.topic?"Drill: "+opts.topic:"Study",handsfree:"Hands-free"}[mode]+" · "+DECKS[deck].name);
+  if(DECKS[deck].ordered&&mode==="study")title("Pre-trip drill");
+  if(mode==="handsfree")return viewHandsIntro();
+  showQ();
+}
+function qHeader(){
+  const total=sess.queue.length;
+  return[h("div",{class:"qhead"},h("span",{text:"Question "+(sess.i+1)+" of "+total}),h("span",{text:sess.results.filter(r=>r.ok).length+" right"})),
+    h("div",{class:"progress"},h("i",{style:"width:"+(100*sess.i/total)+"%"}))];
+}
+function showQ(){
+  if(!sess)return;
+  if(sess.mode==="study"&&!DECKS[sess.deck].ordered&&sess.i>=sess.queue.length){ // keep studying: pull more, including 10-minute re-asks
+    const more=pickQueue(sess.deck,10,sess.opts).filter(q=>isNew(q)||isDue(q,now()));
+    if(more.length&&sess.results.length<60)sess.queue=sess.queue.concat(more);
+  }
+  if(sess.i>=sess.queue.length)return showSummary();
+  const q=sess.queue[sess.i];app.replaceChildren();window.scrollTo(0,0);
+  const order=prepChoices(q);
+  const card=h("div",{class:"card"},
+    h("div",{class:"topic"},q.topic+(q.subtopic?" · "+q.subtopic:""),q.onTheJob?h("span",{class:"otj",text:"On the job"}):null),
+    h("p",{class:"qtext",text:q.q}));
+  app.append(...qHeader(),card);
+  if(q.type==="recall"){
+    const btn=h("button",{class:"big primary",onclick:()=>{btn.remove();revealRecall(q,card)}},"Show answer");
+    app.append(btn);
+  }else{
+    const box=h("div",{class:"choices"});
+    order.forEach((ci,pos)=>{const b=h("button",{class:"choice","data-ci":ci,onclick:()=>answerMC(q,ci,box)},h("span",{class:"k",text:LETTERS[pos]}),h("span",{text:q.choices[ci]}));box.append(b)});
+    app.append(box);
+  }
+}
+function revealRecall(q,card){
+  card.append(h("div",{class:"reveal",text:q.choices[q.answer]}));
+  if(q.explain)card.append(h("div",{text:q.explain}));const s=srcNode(q.source);if(s)card.append(s);
+  app.append(h("p",{class:"muted small",style:"margin:0;text-align:center",text:"Did you have it?"}),
+    h("div",{class:"grid2"},h("button",{class:"big",style:"border-color:var(--bad)",onclick:()=>record(q,false,true)},"Missed it"),h("button",{class:"big",style:"border-color:var(--good)",onclick:()=>record(q,true,true)},"Got it")));
+}
+function answerMC(q,ci,box){
+  const ok=ci===q.answer;
+  for(const b of box.children){b.disabled=true;const c=+b.dataset.ci;if(c===q.answer)b.classList.add("right");else if(c===ci)b.classList.add("wrong")}
+  grade(q,ok,sess.deck);sess.results.push({q,ok,picked:ci});
+  const fb=h("div",{class:"feedback "+(ok?"ok":"no")},h("div",{class:"verdict",text:ok?"Correct":"Not quite"}),
+    !ok?h("div",{},h("b",{text:"Answer: "}),q.choices[q.answer]):null, q.explain?h("div",{text:q.explain}):null, srcNode(q.source));
+  const last=sess.i+1>=sess.queue.length&&(sess.mode!=="study"||DECKS[sess.deck].ordered);
+  const next=h("button",{class:"big primary",onclick:()=>{sess.i++;showQ()}},last?"Finish":"Next");
+  app.append(fb,next);
+  if(!ok)fb.append(h("div",{class:"small muted",text:"This one comes back in about 10 minutes."}));
+  next.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function record(q,ok){grade(q,ok,sess.deck);sess.results.push({q,ok});sess.i++;showQ()}
+function showSummary(keepSpeech){
+  if(sess&&sess.mode==="unit")return unitSummary();
+  const r=sess.results,right=r.filter(x=>x.ok).length;const deck=sess.deck;const mode=sess.mode;
+  const missed=r.filter(x=>!x.ok);
+  endSession(false,keepSpeech);app.replaceChildren();
+  const c=counts(deck);
+  app.append(h("div",{class:"card",style:"text-align:center"},h("h2",{text:right+" of "+r.length+" right"}),
+    h("p",{class:"muted",style:"margin:0",text:missed.length?"Missed questions come back in about 10 minutes, then 1, 3, 7 and 21 days as you get them right.":"Each one comes back in 1 day, then 3, 7 and 21 as you keep getting it."})),
+    missed.length?h("div",{class:"card"},h("h3",{text:"Review"}),h("ul",{class:"clean"},missed.map(x=>h("li",{},h("b",{text:x.q.q+" "}),h("span",{class:"muted",text:"→ "+x.q.choices[x.q.answer]}))))):null,
+    DECKS[deck].ordered?h("button",{class:"big primary",onclick:()=>go(mode==="handsfree"?"handsfree":"study",deck)},"Run it again"):h("button",{class:"big primary",onclick:()=>go(mode==="handsfree"?"handsfree":"quick5",deck)},mode==="handsfree"?"10 more, hands-free":"5 more"),
+    h("div",{class:"grid2"},DECKS[deck].ordered?null:h("button",{class:"big",onclick:()=>go("dash",deck)},"Dashboard"),h("button",{class:"big",onclick:()=>go("home",DECKS[deck].ordered?"cdl":deck)},"Home")),
+    DECKS[deck].ordered?null:h("p",{class:"muted small",style:"text-align:center;margin:0",text:c.due+" due now in "+DECKS[deck].name}));
+}
+
+/* ===== Hands-free ===== */
+function viewHandsIntro(){
+  app.replaceChildren();
+  const ok=hasSS()||ttsCap;
+  app.append(h("div",{class:"card"},h("h2",{text:"Hands-free"}),
+    h("p",{style:"margin:0",text:"I read each question and its choices out loud. Tap the big letter to answer. I read back the right answer and why, then move on by myself."}),
+    !ok?h("p",{class:"msg no",text:"This browser can't speak. The questions still show on screen."}):null,
+    h("p",{class:"muted small",style:"margin:0",text:"Your screen stays on while it runs. Turn your volume up and use earbuds at work."})),
+    h("button",{class:"big primary",onclick:()=>{keepAwake(true);handsQ()}},"Start · "+sess.queue.length+" questions"));
+}
+function sayQ(q,order){
+  let t=q.q+" ";
+  if(q.type==="tf")t+=" True, or false?";
+  else if(q.type==="mc")t+=order.map((ci,p)=>LETTERS[p]+". "+q.choices[ci]+".").join(" ");
+  return t;
+}
+async function handsQ(){
+  if(!sess)return;
+  if(sess.i>=sess.queue.length){speak("Done. You got "+sess.results.filter(r=>r.ok).length+" of "+sess.results.length+".");return showSummary(true)}
+  const q=sess.queue[sess.i];const order=prepChoices(q);const token=sess;
+  app.replaceChildren();window.scrollTo(0,0);
+  const status=h("div",{class:"hf-status",text:"Reading…"});
+  const card=h("div",{class:"card"},h("div",{class:"topic"},q.topic+(q.subtopic?" · "+q.subtopic:"")),h("p",{class:"qtext",text:q.q}));
+  app.append(...qHeader(),status,card);
+  let answered=false;
+  const finish=async(ok,ci)=>{
+    if(answered||sess!==token)return;answered=true;grade(q,ok,sess.deck);sess.results.push({q,ok,picked:ci});
+    status.textContent=ok?"Correct":"Not quite";status.style.color=ok?"var(--good)":"var(--bad)";
+    btns.querySelectorAll("button").forEach(b=>{b.disabled=true;const c=+b.dataset.ci;if(c===q.answer)b.classList.add("right");else if(c===ci)b.classList.add("wrong")});
+    card.append(h("div",{},h("b",{text:"Answer: "}),q.choices[q.answer]),q.explain?h("div",{text:q.explain}):null);
+    const pos=order.indexOf(q.answer);
+    const line=(ok?"Correct. ":"Not quite. The answer is "+(q.type==="mc"?LETTERS[pos]+", ":"")+q.choices[q.answer]+". ")+(q.explain||"");
+    const done=await speak(line);
+    if(sess!==token)return;
+    if(S.settings.autoNext&&done!==false){sess.after=setTimeout(()=>{if(sess===token){sess.i++;handsQ()}},1200)}
+    else{app.append(h("button",{class:"big primary",onclick:()=>{sess.i++;handsQ()}},"Next"))}
+  };
+  let btns;
+  if(q.type==="recall"){
+    btns=h("div",{class:"grid2"},
+      h("button",{class:"big","data-ci":"-1",onclick:()=>finish(false,-1)},"Missed it"),
+      h("button",{class:"big","data-ci":String(q.answer),onclick:()=>finish(true,q.answer)},"Got it"));
+    const reveal=h("button",{class:"big primary",onclick:()=>{reveal.remove();card.append(h("div",{class:"reveal",text:q.choices[q.answer]}));speak("The answer: "+q.choices[q.answer]+". Did you have it?");app.append(btns)}},"Say the answer");
+    app.append(reveal);
+  }else{
+    btns=h("div",{class:"letters"},order.map((ci,p)=>h("button",{class:"big choice","data-ci":String(ci),style:"justify-content:center",onclick:()=>finish(ci===q.answer,ci),"aria-label":LETTERS[p]+": "+q.choices[ci]},q.type==="tf"?q.choices[ci]:LETTERS[p])));
+    if(q.type==="mc")card.append(h("ol",{class:"clean",type:"A",style:"padding-left:28px"},order.map(ci=>h("li",{text:q.choices[ci]}))));
+    app.append(btns);
+  }
+  app.append(h("div",{class:"grid2"},h("button",{class:"big",onclick:()=>{speak(sayQ(q,order))}},"Repeat"),h("button",{class:"big",onclick:()=>{stopSpeech();keepAwake(false);showSummary()}},"Stop")));
+  const prompt=q.type==="recall"?"Recall. "+q.q+" Say it to yourself, then tap say the answer.":sayQ(q,order);
+  await speak("Question "+(sess.i+1)+". "+prompt);
+  if(sess===token&&!answered)status.textContent="Your answer?";
+}
+
+/* ===== Exam simulation ===== */
+function examCfg(deck){const L=LOADED[deck];const e=L.exam||{};
+  return{n:Math.min(+S.settings.examN[deck]||e.questions||50,L.questions.length),min:+S.settings.examMin[deck]||e.minutes||75}}
+function examList(deck){ // a deck file can list official test formats; otherwise one mixed exam from Settings
+  const L=LOADED[deck];
+  if(Array.isArray(L.exams)&&L.exams.length)return L.exams.map(x=>({name:String(x.name||"Exam"),n:+x.questions||50,min:+x.minutes||null,topics:x.topics&&typeof x.topics==="object"?x.topics:null,pass:+x.pass||null,note:x.note?String(x.note):""}));
+  const c=examCfg(deck);return[{name:c.n+" mixed questions",n:c.n,min:c.min,topics:null,pass:null,note:""}];
+}
+function viewExamIntro(deck){
+  title("Exam sim · "+DECKS[deck].name);const L=LOADED[deck];if(!L.questions.length)return viewHome();
+  const list=examList(deck);const hist=(S.exams[deck]||[]).slice(-5).reverse();
+  app.append(...[h("div",{class:"card"},h("h2",{text:DECKS[deck].exam+" practice exam"}),
+    h("p",{style:"margin:0",text:"No feedback until the end, like the real thing. Your answers also count toward spaced repetition and readiness."}),
+    L.questions.length<50?h("p",{class:"note",text:"Only "+L.questions.length+" questions are loaded, so this is a short run. The full deck will make it a real simulation."}):null),
+    ...list.map((x,i)=>h("button",{class:"big"+(i===0?" primary":""),onclick:()=>startExam(deck,i)},x.name,h("span",{class:"sub",text:x.n+" questions · "+(x.min?x.min+" min":"untimed")+(x.pass?" · pass "+x.pass+"%":"")+(x.note?" · "+x.note:"")}))),
+    list.length===1&&!L.exams?h("p",{class:"muted small",style:"margin:0",text:"Change the length and time in Settings."}):null,
+    hist.length?h("div",{class:"card"},h("h3",{text:"Recent exams"}),h("ul",{class:"clean"},hist.map(x=>h("li",{text:new Date(x.t).toLocaleDateString()+(x.name?" · "+x.name:"")+": "+x.score+"% ("+x.right+"/"+x.n+") in "+Math.max(1,Math.round(x.secs/60))+" min"})))):null].filter(Boolean));
+}
+function byTopicCounts(deck,topics){
+  const out=[];for(const [t,k] of Object.entries(topics)){out.push(...shuffle(LOADED[deck].questions.filter(q=>q.topic===t)).slice(0,+k||0))}
+  return shuffle(out);
+}
+function stratified(deck,n){ // proportional to topic size, so the mix matches the deck weighting
+  const by={};for(const q of shuffle(LOADED[deck].questions))(by[q.topic]=by[q.topic]||[]).push(q);
+  const total=LOADED[deck].questions.length;const out=[];
+  for(const l of Object.values(by))out.push(...l.slice(0,Math.round(n*l.length/total)));
+  const rest=shuffle(LOADED[deck].questions.filter(q=>!out.includes(q)));while(out.length<n&&rest.length)out.push(rest.pop());
+  return shuffle(out.slice(0,n));
+}
+function startExam(deck,idx){
+  const cfg=examList(deck)[idx||0];
+  const queue=cfg.topics?byTopicCounts(deck,cfg.topics):stratified(deck,Math.min(cfg.n,LOADED[deck].questions.length));
+  sess={mode:"exam",deck,cfg,queue,i:0,answers:{},orders:{},started:now(),endsAt:cfg.min?now()+cfg.min*6e4:null};
+  sess.timer=setInterval(tickExam,1000);examQ();
+}
+function tickExam(){const el=document.getElementById("examTimer");if(!sess)return;
+  if(!sess.endsAt){if(el){const e=now()-sess.started;el.textContent=Math.floor(e/6e4)+":"+String(Math.floor(e/1e3)%60).padStart(2,"0")}return}
+  const left=sess.endsAt-now();if(left<=0)return finishExam();if(el){el.textContent=Math.floor(left/6e4)+":"+String(Math.floor(left/1e3)%60).padStart(2,"0");el.classList.toggle("low",left<5*6e4)}}
+function examQ(){
+  const q=sess.queue[sess.i];app.replaceChildren();window.scrollTo(0,0);
+  const order=sess.orders[q.id]=sess.orders[q.id]||prepChoices(q);
+  const answeredN=Object.keys(sess.answers).length;
+  app.append(h("div",{class:"qhead"},h("span",{text:"Q "+(sess.i+1)+" / "+sess.queue.length+" · "+answeredN+" answered"}),h("span",{class:"timer",id:"examTimer"})),
+    h("div",{class:"progress"},h("i",{style:"width:"+(100*answeredN/sess.queue.length)+"%"})),
+    h("div",{class:"card"},h("div",{class:"topic",text:q.topic}),h("p",{class:"qtext",text:q.q})));
+  tickExam();
+  const pick=ci=>{sess.answers[q.id]=ci;if(sess.i<sess.queue.length-1){sess.i++;examQ()}else examQ()};
+  if(q.type==="recall"){
+    app.append(h("p",{class:"muted small",style:"margin:0",text:"Recall question: answer in your head, then check honestly."}));
+    const sel=sess.answers[q.id];
+    app.append(h("details",{},h("summary",{class:"big",style:"list-style:none"},"Show answer"),h("div",{class:"reveal",style:"margin-top:10px",text:q.choices[q.answer]})),
+      h("div",{class:"grid2"},h("button",{class:"big"+(sel===-1?" choice picked":""),onclick:()=>pick(-1)},"Missed it"),h("button",{class:"big"+(sel===q.answer?" choice picked":""),onclick:()=>pick(q.answer)},"Got it")));
+  }else{
+    app.append(h("div",{class:"choices"},order.map((ci,p)=>h("button",{class:"choice"+(sess.answers[q.id]===ci?" picked":""),onclick:()=>pick(ci)},h("span",{class:"k",text:LETTERS[p]}),h("span",{text:q.choices[ci]})))));
+  }
+  app.append(h("div",{class:"grid2"},h("button",{class:"big",disabled:sess.i===0,onclick:()=>{sess.i--;examQ()}},"Back"),h("button",{class:"big",disabled:sess.i>=sess.queue.length-1,onclick:()=>{sess.i++;examQ()}},"Skip")),
+    h("button",{class:"big"+(answeredN===sess.queue.length?" primary":""),onclick:confirmFinish},"Finish exam"));
+}
+function confirmFinish(){
+  const left=sess.queue.length-Object.keys(sess.answers).length;
+  if(!left)return finishExam();
+  const box=h("div",{class:"card"},h("p",{class:"msg no",style:"margin:0",text:left+" unanswered. They count as wrong."}),
+    h("div",{class:"grid2"},h("button",{class:"big",onclick:()=>box.remove()},"Keep going"),h("button",{class:"big primary",onclick:finishExam},"Finish")));
+  app.append(box);box.scrollIntoView({block:"nearest"});
+}
+function finishExam(){
+  const s=sess;clearInterval(s.timer);
+  let right=0;const missed=[];const byTopic={};
+  for(const q of s.queue){const a=s.answers[q.id];const ok=a===q.answer;if(ok)right++;else missed.push({q,a});
+    const t=byTopic[q.topic]=byTopic[q.topic]||{c:0,n:0};t.n++;if(ok)t.c++;
+    if(a!==undefined)grade(q,ok,s.deck)}
+  const score=Math.round(100*right/s.queue.length);const secs=Math.round((Math.min(now(),s.endsAt||Infinity)-s.started)/1e3);
+  (S.exams[s.deck]=S.exams[s.deck]||[]).push({t:now(),score,right,n:s.queue.length,secs,name:s.cfg&&s.cfg.name});save();
+  sess=null;sync();app.replaceChildren();window.scrollTo(0,0);
+  app.append(h("div",{class:"card",style:"text-align:center"},h("h2",{text:score+"%"}),h("p",{style:"margin:0",text:right+" of "+s.queue.length+" right in "+Math.max(1,Math.round(secs/60))+" min"}),
+      s.cfg&&s.cfg.pass?h("span",{class:"pill "+(score>=s.cfg.pass?"good":"bad"),style:"align-self:center",text:score>=s.cfg.pass?"Passes the real "+s.cfg.pass+"% mark":"Below the real "+s.cfg.pass+"% pass mark"}):null,
+      h("span",{class:"pill "+(score>=READY_PCT?"good":"bad"),style:"align-self:center",text:score>=READY_PCT?"At or above the 85% bar":"Below the 85% bar"})),
+    h("div",{class:"card"},h("h3",{text:"By topic"}),h("div",{class:"bars"},Object.entries(byTopic).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n).map(([t,v])=>barRow(t,Math.round(100*v.c/v.n),v.c+"/"+v.n,v.c/v.n<.85)))),
+    missed.length?h("div",{class:"card"},h("h3",{text:"Missed ("+missed.length+")"}),...missed.map(({q,a})=>h("div",{style:"border-top:2px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:4px"},
+      h("b",{text:q.q}),a!==undefined&&a>=0&&q.type!=="recall"?h("div",{class:"small",style:"color:var(--bad)",text:"You: "+q.choices[a]}):null,
+      h("div",{class:"small",style:"color:var(--good)",text:"Answer: "+q.choices[q.answer]}),q.explain?h("div",{class:"small",text:q.explain}):null,srcNode(q.source)))):null,
+    h("button",{class:"big primary",onclick:()=>go("dash",s.deck)},"Dashboard"),h("button",{class:"big",onclick:()=>go("home",s.deck)},"Home"));
+}
+
+/* ===== Dashboard ===== */
+function barRow(label,pct,meta,weak){
+  return h("div",{class:"barrow"+(weak?" weak":"")},h("span",{text:label}),h("span",{class:"pct",text:pct==null?"—":pct+"%"+(meta?" · "+meta:"")}),h("div",{class:"track"},h("i",{style:"width:"+(pct||0)+"%"})));
+}
+function gauge(pct,n){
+  const r=50,c=2*Math.PI*r,fill=n?c*pct/100:0;const ns="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 120 120");svg.setAttribute("class","gauge");svg.setAttribute("role","img");svg.setAttribute("aria-label","Readiness "+pct+" percent");
+  const mk=(tag,a)=>{const e=document.createElementNS(ns,tag);for(const k in a)e.setAttribute(k,a[k]);svg.append(e);return e};
+  mk("circle",{cx:60,cy:60,r,fill:"none",stroke:"var(--line)","stroke-width":12});
+  mk("circle",{cx:60,cy:60,r,fill:"none",stroke:pct>=READY_PCT?"var(--good)":"var(--deck)","stroke-width":12,"stroke-dasharray":fill+" "+c,transform:"rotate(-90 60 60)","stroke-linecap":"butt"});
+  const tick=2*Math.PI*.85-Math.PI/2;mk("line",{x1:60+38*Math.cos(tick),y1:60+38*Math.sin(tick),x2:60+62*Math.cos(tick),y2:60+62*Math.sin(tick),stroke:"var(--ink)","stroke-width":3});
+  const t=mk("text",{x:60,y:68,"text-anchor":"middle","font-size":30});t.textContent=n?pct+"%":"—";
+  return svg;
+}
+function viewDash(deck){
+  if(DECKS[deck].ordered)deck="cdl";
+  title("Dashboard · "+DECKS[deck].name);
+  app.append(deckTabs(deck,id=>go("dash",id)));
+  if(!LOADED[deck].questions.length){app.append(h("p",{class:"muted",text:"No "+DECKS[deck].name+" questions loaded yet."}));return}
+  const rd=readiness(deck),c=counts(deck);const ts=topicStats(deck);
+  const verdict=rd.ready?"Book the exam.":rd.n<READY_N?"Answer "+(READY_N-rd.n)+" more to get a full reading.":rd.pct<READY_PCT?"Not yet. You need 85% or better.":"Mix in more topics ("+rd.topics+" of "+rd.needTopics+" covered).";
+  app.append(h("div",{class:"card"},h("h3",{text:"Readiness"}),
+    h("div",{class:"ready"},gauge(rd.pct,rd.n),h("div",{style:"display:flex;flex-direction:column;gap:6px;min-width:0"},
+      h("b",{style:"font-size:22px",text:verdict}),
+      h("span",{class:"muted small",text:"Your last "+rd.n+" of "+READY_N+" answers in this deck, across "+rd.topics+" topics. Book the exam at 85% or better over 50 mixed questions."}))),
+    rd.n<READY_N||!rd.ready?h("button",{class:"big",onclick:()=>go("exam",deck)},"Take a 50-question exam sim"):null));
+  const attempted=ts.filter(t=>t.a>=3).sort((a,b)=>a.pct-b.pct);const weak=attempted.slice(0,3);
+  app.append(h("div",{class:"card"},h("h3",{text:"Weakest 3 topics"}),
+    weak.length?h("div",{class:"weak3"},weak.map(t=>h("button",{class:"big",style:"flex-direction:row;justify-content:space-between;text-align:left",onclick:()=>{location.hash="drill-"+deck+"-"+encodeURIComponent(t.topic)}},h("span",{text:t.topic}),h("span",{style:"color:var(--bad)",text:t.pct+"% · drill"})))):
+    h("p",{class:"muted",style:"margin:0",text:"Answer at least 3 questions in a topic to rank it."})));
+  app.append(h("div",{class:"card"},h("h3",{text:"% correct by topic"}),h("p",{class:"muted small",style:"margin:0",text:"Green line marks 85%."}),
+    h("div",{class:"bars"},ts.sort((a,b)=>(a.pct??101)-(b.pct??101)).map(t=>barRow(t.topic,t.pct,t.a?t.a+" tries":t.n+" Qs, not started",t.pct!=null&&t.pct<85)))));
+  app.append(h("div",{class:"stat-row card"},h("div",{class:"stat"},h("b",{text:c.learned}),h("span",{text:"learned"})),h("div",{class:"stat"},h("b",{text:c.due}),h("span",{text:"due"})),h("div",{class:"stat"},h("b",{text:c.nw}),h("span",{text:"not seen"}))));
+}
+
+/* ===== Decks ===== */
+function viewDecks(){
+  title("Decks");
+  const ta=h("textarea",{id:"deckPaste",placeholder:'Paste a deck here: {"deck":"builder","version":1,"questions":[…]}',"aria-label":"Deck JSON"});
+  const msg=h("p",{class:"msg",style:"margin:0"});
+  const file=h("input",{type:"file",id:"deckFile",accept:".json,application/json,text/plain",style:"display:none",onchange:e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{ta.value=r.result;doImport()};r.readAsText(f)}});
+  const doImport=()=>{const r=importDeck(ta.value.trim());msg.textContent=r.msg;msg.className="msg "+(r.ok?"ok":"no");if(r.ok){ta.value="";setTimeout(()=>{if(current.mode==="decks"){app.replaceChildren();viewDecks();}},10)}};
+  app.append(
+    h("div",{class:"card"},h("h3",{text:"Loaded"}),...ALL_IDS.map(id=>{const L=LOADED[id];return h("div",{style:"display:flex;justify-content:space-between;gap:8px;align-items:center"},
+      h("span",{},h("b",{text:DECKS[id].name+": "}),L.questions.length?L.questions.length+" questions":"none yet",h("span",{class:"sub",text:L.src.join(" + ")})),
+      S.imported[id]?h("button",{class:"big",style:"width:auto;min-height:48px;font-size:16px",onclick:()=>{delete S.imported[id];save();buildDecks({});fetchDeckFiles().then(f=>{buildDecks(f);app.replaceChildren();viewDecks()})}},"Remove mine"):null)})),
+    h("div",{class:"card"},h("h3",{text:"Add a deck"}),h("p",{class:"muted small",style:"margin:0",text:"Paste deck JSON or pick a .json file. Questions with the same id replace the old version and keep your progress."}),
+      ta,h("div",{class:"grid2"},h("button",{class:"big",onclick:()=>file.click()},"Choose file"),h("button",{class:"big primary",style:"min-height:64px;font-size:20px",onclick:doImport},"Load")),file,msg));
+  ta.addEventListener("paste",()=>setTimeout(()=>{if(ta.value.trim().startsWith("{"))doImport()},50));
+}
+
+/* ===== Settings ===== */
+function viewSettings(){
+  title("Settings");
+  const st=S.settings;
+  const num=(id,label,val,set)=>h("label",{class:"row",for:id},h("span",{text:label}),h("input",{type:"number",id,min:"1",value:String(val),onchange:e=>{set(+e.target.value);save()}}));
+  const chk=(id,label,key)=>{const i=h("input",{type:"checkbox",class:"toggle",id,onchange:e=>{st[key]=e.target.checked;save()}});i.checked=!!st[key];return h("label",{class:"row",for:id},h("span",{text:label}),i)};
+  const rate=h("select",{id:"rate",onchange:e=>{st.rate=+e.target.value;save()}},[.8,.9,1,1.1,1.25,1.4].map(r=>{const o=h("option",{value:String(r)},r+"×");if(r===st.rate)o.selected=true;return o}));
+  const out=h("textarea",{id:"progressOut",readonly:true,style:"min-height:90px"});const pin=h("textarea",{id:"progressIn",placeholder:"Paste a progress code here","aria-label":"Progress code",style:"min-height:90px"});const pmsg=h("p",{class:"msg",style:"margin:0"});
+  const exportCode=()=>{const s=JSON.parse(JSON.stringify(S));s.imported={};return"LQ1:"+btoa(unescape(encodeURIComponent(JSON.stringify(s))))};
+  app.append(
+    h("div",{class:"card"},h("h3",{text:"Hands-free"}),h("label",{class:"row",for:"rate"},h("span",{text:"Reading speed"}),rate),chk("autoNext","Move on by itself after the explanation","autoNext"),
+      h("button",{class:"big",onclick:()=>speak("Testing. Question one. A deck guard is required above thirty inches.")},"Test the voice")),
+    h("div",{class:"card"},h("h3",{text:"Questions"}),chk("shuffle","Shuffle answer order","shuffle")),
+    h("div",{class:"card"},h("h3",{text:"Exam sim"}),...DECK_IDS.map(id=>{const c=examCfg(id);return h("div",{style:"display:flex;flex-direction:column;gap:8px"},h("b",{text:DECKS[id].name}),
+      num("en-"+id,"Questions",c.n||50,v=>st.examN[id]=v),num("em-"+id,"Minutes",c.min,v=>st.examMin[id]=v))})),
+    h("div",{class:"card"},h("h3",{text:"Move progress"}),
+      h("p",{class:"small",style:"margin:0",id:"syncNote",text:syncText()}),
+      h("p",{class:"muted small",style:"margin:0",text:"To move progress by hand (say from Safari to the home-screen icon), copy the code here and paste it on the other one. Codes merge, so nothing is lost."}),
+      h("button",{class:"big",onclick:async()=>{out.value=exportCode();try{await navigator.clipboard.writeText(out.value);pmsg.textContent="Code copied.";pmsg.className="msg ok"}catch(e){out.select();pmsg.textContent="Code selected. Copy it.";pmsg.className="msg"}}},"Copy my progress code"),out,
+      pin,h("button",{class:"big",onclick:()=>{try{const v=pin.value.trim();if(!v.startsWith("LQ1:"))throw 0;const s=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));mergeInto(S,s);save();sync();pmsg.textContent="Progress merged.";pmsg.className="msg ok";pin.value=""}catch(e){pmsg.textContent="That code didn't read. Copy the whole thing, starting with LQ1:";pmsg.className="msg no"}}},"Merge a progress code"),pmsg),
+    resetCard(),
+    h("div",{class:"card"},h("h3",{text:"Links"}),h("p",{class:"small",style:"margin:0",text:"Add #quick5-builder (or -realestate, -cdl, -auto) to this page's address to open straight into 5 due questions. Other modes: #handsfree-, #study-, #exam-, #dash-. The auto deck is builder until Dec 15, real estate until Jan 10, then CDL."})));
+}
+function resetCard(){
+  const box=h("div",{class:"card"},h("h3",{text:"Start over"}));
+  const btn=h("button",{class:"big",style:"border-color:var(--bad);color:var(--bad)",onclick:()=>{btn.hidden=true;box.append(confirm)}},"Erase my progress…");
+  const confirm=h("div",{class:"grid2"},h("button",{class:"big",onclick:()=>{confirm.remove();btn.hidden=false}},"Cancel"),
+    h("button",{class:"big",style:"background:var(--bad);color:var(--card);border-color:var(--bad)",onclick:()=>{const keep=S.imported;S=freshState();S.imported=keep;save();sync();go("home")}},"Erase"));
+  box.append(h("p",{class:"muted small",style:"margin:0",text:"Clears answers, spaced-repetition schedule and exam history on every device. Loaded decks stay."}),btn);
+  return box;
+}
+
+/* ===== Keyboard (desktop / Bluetooth keyboard) ===== */
+document.addEventListener("keydown",e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  const k=e.key.toUpperCase();const i=LETTERS.indexOf(k)>-1?LETTERS.indexOf(k):"1234".indexOf(k);
+  if(i>-1){const bs=[...app.querySelectorAll(".choices .choice:not(:disabled), .letters button:not(:disabled)")];if(bs[i]){bs[i].click();e.preventDefault()}}
+  if(k==="ENTER"||k===" "){const p=app.querySelector(".big.primary");if(p&&!p.disabled&&document.activeElement===document.body){p.click();e.preventDefault()}}
+});
+
+/* ===== Boot ===== */
+buildDecks({});route();
+fetchDeckFiles().then(f=>{buildDecks(f);if(!sess)route()});
+initSync();
+(async()=>{try{if(!hasSS()&&window.claude&&window.claude.use)ttsCap=await window.claude.use("tts")}catch(e){}})();
+window.__lq={pickQueue,grade,readiness,autoDeck,importDeck,get S(){return S},LOADED:()=>LOADED};
+</script>
+
+</body>
+</html>
