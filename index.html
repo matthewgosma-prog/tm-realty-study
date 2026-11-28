@@ -132,6 +132,24 @@ ul.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 
 <header class="bar"><h1 id="title">TM Realty Study</h1><button id="backBtn" hidden>Home</button></header>
 <main class="wrap" id="app" aria-live="polite"></main>
+<section class="tm-rem" aria-labelledby="tmRemH">
+<h2 id="tmRemH">Study reminders</h2>
+<p>Four 60-second nudges a day, Mon-Sat, at 7:15 AM, 12:15 PM, 4:45 PM and 8:30 PM in your own time zone. Each one opens 5 quick questions.</p>
+<a class="tm-rem-btn" href="webcal://matthewgosma-prog.github.io/tm-realty-study/reminders.ics">Get reminders</a>
+<a class="tm-rem-g" href="https://calendar.google.com/calendar/r?cid=webcal://matthewgosma-prog.github.io/tm-realty-study/reminders.ics" target="_blank" rel="noopener">Google Calendar / Android</a>
+<details><summary>How to set it up</summary>
+<p><b>iPhone:</b> tap Get reminders, then Subscribe. Then open Settings &gt; Apps &gt; Calendar &gt; Calendar Accounts &gt; Subscribed Calendars, pick this calendar and turn <b>Remove Alerts</b> off, or the alerts won't ring.</p>
+<p><b>Google Calendar:</b> after adding it, open the calendar's settings and add a notification "at time of event". Google doesn't keep alerts from subscribed calendars.</p>
+<p>To stop, delete the calendar.</p></details>
+</section>
+<style>
+.tm-rem{max-width:640px;margin:16px auto 0;padding:16px;background:var(--card);border:2px solid var(--line);border-radius:var(--r);margin-inline:max(16px,calc((100% - 640px)/2))}
+.tm-rem h2{font-family:var(--f-display);text-transform:uppercase;font-size:22px;margin:0 0 6px}
+.tm-rem p{margin:0 0 10px;font-size:15px}
+.tm-rem-btn{display:block;text-align:center;background:var(--accent);color:var(--accent-ink);border:2px solid var(--ink);border-radius:12px;font-weight:700;padding:14px;text-decoration:none;font-size:18px}
+.tm-rem-g{display:inline-block;margin:10px 0 4px;color:var(--ink);font-size:15px}
+.tm-rem details{font-size:15px;color:var(--muted)} .tm-rem summary{cursor:pointer;padding:6px 0;color:var(--ink)}
+</style>
 <footer class="site-foot">
 <p><strong>Independent study tool.</strong> Not affiliated with, endorsed by, or sponsored by PSI, the Michigan Department of Licensing and Regulatory Affairs (LARA), or the Michigan Secretary of State. Questions are written in our own words from public sources and may contain mistakes. Always check the current official handbook, code and statute.</p>
 <p>Sign in to save progress to your account so it follows you between devices. We store your email and quiz progress, never sell it, and only email you if you opt in.</p>
