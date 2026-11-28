@@ -124,6 +124,9 @@ ul.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 @media (prefers-reduced-motion: no-preference){.progress i{transition:width .3s}}
 </style>
 <style>.tabs{display:none}</style>
+<script>window.TM_CFG={"url": "https://qmthrwnynvcpaeuvzbcs.supabase.co", "anonKey": "sb_publishable_nykVqfxLilW9SpmFgOcOSw_q0lFIOxb", "site": "realty", "brand": "TM Realty Study"}</script>
+<script src="vendor/supabase-2.118.0.js"></script>
+<script src="account.js"></script>
 </head>
 <body>
 
@@ -131,7 +134,7 @@ ul.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 <main class="wrap" id="app" aria-live="polite"></main>
 <footer class="site-foot">
 <p><strong>Independent study tool.</strong> Not affiliated with, endorsed by, or sponsored by PSI, the Michigan Department of Licensing and Regulatory Affairs (LARA), or the Michigan Secretary of State. Questions are written in our own words from public sources and may contain mistakes. Always check the current official handbook, code and statute.</p>
-<p>Your progress is saved in this browser on this device. Nothing is sent to a server.</p>
+<p>Sign in to save progress to your account so it follows you between devices. We store your email and quiz progress, never sell it, and only email you if you opt in.</p>
 </footer>
 <style>
 .site-foot{max-width:640px;margin:8px auto 0;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:13px;line-height:1.45}
@@ -224,9 +227,9 @@ async function sync(initial){
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&dirty)sync()});
 function syncText(){
-  if(syncState==="synced")return"Progress backed up to your Claude account, so it follows you between Safari, the home-screen icon and your computer.";
+  if(syncState==="synced")return"Progress saved to your account, so it follows you to any phone or computer.";
   if(syncState==="offline")return"Saved on this device. It will back up to your account when you're back online.";
-  return"Saved on this device only. Use Settings › Move progress to copy it to another browser.";
+  return"Saved on this device only. Tap Sign in (top right) to save it to a free account.";
 }
 function paintSync(){const el=document.getElementById("syncNote");if(el)el.textContent=syncText()}
 
