@@ -38,6 +38,7 @@ html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.4;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}
 button{font:inherit;color:inherit}
+body{margin:0;padding-top:env(safe-area-inset-top,0px)} /* bar sits below the notch instead of overlapping the page */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bar-bg)}
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bar-bg);color:var(--bar-fg);border-bottom:4px solid var(--deck,var(--accent));
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;
